@@ -688,6 +688,161 @@ body.no-hero .d-body{grid-template-columns:minmax(340px,30%) minmax(260px,26%) 1
 .hu-bv b{color:var(--ink)}
 @media (max-width:560px){ .hu-bar{grid-template-columns:6em 1fr} .hu-bv{grid-column:1/-1} }
 .hu-empty{padding:18px 0}
+/* ===== ⚔️ 무기 옵션 재조율 ===== */
+.rr-box{margin-top:12px}
+.rr-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){ .rr-wrap{grid-template-columns:1fr} }
+.rr-left,.rr-right{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:16px}
+.rr-row{display:grid;grid-template-columns:3.6em 1fr;gap:10px;align-items:center;margin-bottom:12px}
+.rr-lab{font-weight:700;color:var(--muted);font-size:15px}
+.rr-seg{display:flex;width:100%}
+.rr-seg button{flex:1;font-size:16px;font-weight:700;padding:9px 6px}
+.rr-seg button small{font-size:13px;font-weight:400;color:var(--muted)}
+.rr-seg button:disabled{opacity:.45;cursor:not-allowed}
+.rr-seg .rr-leg[aria-pressed="true"]{color:#a7700c}
+.rr-parts{display:flex;flex-wrap:wrap;gap:8px}
+.rr-part{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:16px;font-weight:700;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:5px 12px 5px 6px;cursor:pointer}
+.rr-part span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;border:2px solid #e2b04a;background:linear-gradient(145deg,#4a4236,#2b2620);font-size:20px}
+.rr-part[aria-pressed="true"]{border-color:#ef8a6f;background:color-mix(in srgb,#ef8a6f 14%,var(--bg))}
+.rr-costnote{margin:2px 0 12px}
+.rr-gobtns{display:grid;grid-template-columns:1fr auto;gap:8px}
+.rr-go{font:inherit;font-size:20px;font-weight:800;border:0;border-radius:16px;padding:14px;background:linear-gradient(180deg,#f59a80,#ef7d62);color:#2a1410;cursor:pointer;box-shadow:0 3px 0 #c95f46}
+.rr-go:active{transform:translateY(2px);box-shadow:0 1px 0 #c95f46}
+.rr-go10{font-size:15px;padding:0 16px;border-radius:16px}
+.rr-stat{display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;font-size:15px}
+.rr-link{all:unset;cursor:pointer;color:#e0634a;font-weight:700;font-size:14px}
+.rr-tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rr-tier{border-radius:12px;padding:6px 8px;font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;gap:4px;border:1.5px solid var(--line)}
+.rr-tier b{font-size:15px}
+@media (max-width:520px){ .rr-tiers{grid-template-columns:1fr 1fr} }
+.rr-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.rr-tools .btn2{font-size:16px;font-weight:700;padding:12px 8px;border-radius:14px}
+.rr-tools .rr-wide{grid-column:1/-1}
+.rr-tools .btn2[aria-pressed="true"]{background:var(--soul);color:#fff;border-color:var(--soul)}
+/* 단계 색: 1~5 회색 · 6~9 초록 · 10~13 파랑 · 14~17 금색 */
+.t1{--tc:#6b7280;--tb:color-mix(in srgb,#9ca3af 14%,var(--bg))}
+.t2{--tc:#1f9a4e;--tb:color-mix(in srgb,#34c46b 16%,var(--bg))}
+.t3{--tc:#2b6fd6;--tb:color-mix(in srgb,#4b8df0 16%,var(--bg))}
+.t4{--tc:#b07a0a;--tb:color-mix(in srgb,#f2b730 22%,var(--bg))}
+.rr-tier,.rr-line,.rr-cell{background:var(--tb);border-color:color-mix(in srgb,var(--tc) 45%,transparent);color:var(--tc)}
+.rr-result{border-radius:18px;border:1.5px solid var(--line);background:var(--bg);padding:14px}
+.rr-result.flash{animation:rrFlash .45s ease}
+@keyframes rrFlash{0%{transform:scale(.97);box-shadow:0 0 0 0 #f2b73088}60%{transform:scale(1.01);box-shadow:0 0 0 8px #f2b73022}100%{transform:none;box-shadow:none}}
+.rr-rhead{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1.5px solid var(--line);margin-bottom:10px}
+.rr-ic{display:grid;place-items:center;width:58px;height:58px;border-radius:14px;border:2.5px solid #e2b04a;background:linear-gradient(145deg,#4a4236,#2b2620);font-size:32px}
+.rr-title{display:block;font-size:24px;color:#c48a12}
+.rr-rhead small{color:var(--muted);font-size:14px}
+.rr-lines{display:flex;flex-direction:column;gap:7px}
+.rr-line{display:grid;grid-template-columns:4.2em 1fr auto;gap:8px;align-items:center;border:1.5px solid;border-radius:14px;padding:9px 12px}
+.rr-st{font-weight:800;font-size:14px}
+.rr-nm b,.rr-v b{display:block;color:var(--ink);font-size:18px}
+.rr-nm small,.rr-v small{color:var(--muted);font-size:13px}
+.rr-v{text-align:right}
+.rr-v b{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:24px;line-height:1.1}
+.rr-sum{margin-top:8px;text-align:right}
+.rr-empty{padding:10px 0}
+.rr-histh{font-weight:800;font-size:17px;margin:14px 0 6px}
+.rr-hist{max-height:420px;overflow:auto;border-radius:14px}
+.rr-h{display:grid;grid-template-columns:2.6em auto 1fr;gap:6px 10px;padding:9px 10px;border-bottom:1px dashed var(--line);font-size:14.5px}
+.rr-h.now{background:color-mix(in srgb,#ef8a6f 14%,transparent);border-radius:12px}
+.rr-hno{color:var(--muted);text-align:right}
+.rr-hname{color:#c48a12;white-space:nowrap}
+.rr-h ul{list-style:none;margin:0;padding:0}
+.rr-h li{color:var(--ink);background:none;border:0}
+.rr-h li i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--tc);margin-right:6px;vertical-align:middle}
+.rr-h li small{color:var(--tc);font-weight:700}
+.rr-hint{padding:8px 0}
+.rr-tool{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:16px;margin-top:16px}
+.rr-tool-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:6px}
+.rr-tool-h b{font-size:18px}
+.rr-tool-h .btn2{margin-left:auto;font-size:13px;padding:4px 10px}
+.rr-tool select{font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:6px 8px;min-width:0}
+.rr-my,.rr-goals{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+.rr-myrow{display:grid;grid-template-columns:1.6em minmax(0,1.3fr) minmax(0,1.3fr) auto auto;gap:8px;align-items:center}
+.rr-grow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rr-myno{display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--line);font-weight:700;font-size:13px}
+.rr-myout{text-align:right;font-size:13px}
+.rr-myout small{display:block;color:var(--muted);font-size:11.5px}
+.rr-myout b{font-size:16px}
+@media (max-width:620px){ .rr-myrow{grid-template-columns:1.6em 1fr 1fr} .rr-myout{grid-column:span 1} }
+.rr-verdict{display:flex;flex-direction:column;gap:3px;border:1.5px solid;border-radius:14px;padding:10px 14px;margin-top:6px;background:var(--tb);border-color:color-mix(in srgb,var(--tc) 45%,transparent)}
+.rr-verdict>b{font-size:20px;color:var(--tc)}
+.rr-verdict span{color:var(--ink);font-size:14.5px}
+.rr-note{margin:8px 0 0}
+.rr-gx{padding:3px 9px}
+.rr-gout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+@media (max-width:620px){ .rr-gout{grid-template-columns:1fr 1fr} }
+.rr-gout>div{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.rr-gout small{display:block;color:var(--muted);font-size:12.5px}
+.rr-gout b{display:block;font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:26px;color:var(--soul);line-height:1.15}
+.rr-gsim{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px}
+.rr-gsim>span{flex:1;min-width:240px;padding-top:6px}
+.rr-gl{display:flex;flex-direction:column;gap:5px;margin-top:8px;width:100%;max-width:520px}
+.rr-tb{background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:10px}
+.rr-tbh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.rr-tbh>b{font-size:17px}
+.rr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px}
+.rr-cell{border:1.5px solid;border-radius:10px;padding:4px 8px}
+.rr-cell small{display:block;font-weight:700;font-size:12px}
+.rr-cell b{color:var(--ink);font-size:15px}
+/* 미니 */
+.rm-top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.rr-psel{font:inherit;font-size:13.5px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:5px 6px;min-width:0}
+.rm-go{font-size:15px;padding:6px 18px;border-radius:12px;box-shadow:0 2px 0 #c95f46}
+.rm-top .btn2{padding:5px 10px;font-size:13px}
+#rmBox .rr-result{padding:8px 10px;border-radius:14px}
+#rmBox .rr-rhead{display:none}
+#rmBox .rr-lines{gap:4px}
+#rmBox .rr-line{grid-template-columns:3.6em 1fr auto;padding:4px 9px;border-radius:10px}
+#rmBox .rr-st{font-size:12px}
+#rmBox .rr-nm b{font-size:14px}
+#rmBox .rr-v b{font-size:17px}
+#rmBox .rr-v small{font-size:11px}
+#rmBox .rr-sum{margin-top:4px;font-size:12px}
+#rmBox .rr-stat{margin:6px 0 4px;font-size:13px}
+#rmBox .rr-link{font-size:12px}
+#rmBox .rr-tier{font-size:11px;padding:3px 6px;border-radius:9px}
+#rmBox .rr-tier b{font-size:13px}
+#rmBox .rr-empty{padding:4px 0;font-size:13px}
+/* ===== ⚖️ 사냥 기록 비교 ===== */
+.hu-cmp{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;margin:4px 0 14px}
+.hu-cmp-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.hu-cmp-head h3{margin:0;font-size:18px}
+.hu-cmp-tools{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+.hu-cmp-tools .btn2{font-size:13px;padding:4px 10px}
+.hu-cmp-hint{margin:6px 0 8px}
+.hu-cmp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.hu-cmp-t{border-collapse:separate;border-spacing:6px 0;min-width:100%;font-size:14px}
+.hu-cmp-t th,.hu-cmp-t td{text-align:left;vertical-align:top;padding:8px 10px;min-width:118px}
+.hu-cmp-t thead th{background:var(--bg);border-radius:12px 12px 0 0;position:relative}
+.hu-cmp-t thead th:first-child,.hu-cmp-t tbody th{background:none;min-width:84px;padding-left:0;color:var(--muted);font-weight:700}
+.hu-cmp-t tbody th small{display:block;font-size:11.5px;font-weight:400}
+.hu-cmp-t td{background:var(--bg);border-top:1px dashed var(--line)}
+.hu-cmp-t tbody tr:last-child td{border-radius:0 0 12px 12px}
+.hu-cmp-t .base{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--soul) 45%,transparent)}
+.hu-cmp-t td b{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:24px;color:var(--ink);line-height:1.1}
+.hu-cmp-t td small,.hu-cmp-t thead small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.hu-cmp-t td.top b{color:var(--soul)}
+.hc-crown{margin-left:4px;font-size:14px}
+.hc-name{all:unset;cursor:pointer;font-weight:700;font-size:15px;color:var(--ink);display:inline-block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.hc-name:hover{text-decoration:underline}
+.hc-basetag{font-style:normal;font-size:11px;font-weight:700;background:var(--soul);color:#fff;border-radius:999px;padding:0 7px;margin-left:5px}
+.hc-x{all:unset;cursor:pointer;position:absolute;top:6px;right:8px;font-size:12px;color:var(--muted)}
+.hc-up,.hc-dn,.hc-eq{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:0 7px;margin-top:3px}
+.hc-up{background:#e3f7e8;color:#1f8a43}.hc-dn{background:#ffe7e3;color:#c8402f}.hc-eq{background:var(--line);color:var(--muted)}
+.hc-bar{display:block;height:6px;border-radius:999px;background:var(--line);margin-top:6px;overflow:hidden}
+.hc-bar u{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#9b7bf0,#5b3fb0)}
+.hu-cmpb.on{background:var(--soul);color:#fff;border-color:var(--soul)}
+.hm-cmp{margin-top:8px;border-top:2px dotted var(--line);padding-top:6px}
+.hmc-head{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.hmc-swap{margin-left:auto;padding:2px 9px;font-size:13px}
+.hmc-sel{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:5px 0}
+.hmc-sel label{display:flex;align-items:center;gap:4px;font-weight:700;font-size:13px;min-width:0}
+.hmc-sel select{flex:1;min-width:0;font:inherit;font-size:12.5px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:4px 6px}
+.hmc-row{display:grid;grid-template-columns:5.6em 1fr 1fr 4.6em;gap:4px;align-items:center;font-size:13px;padding:2px 0}
+.hmc-row b{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:17px}
+.hmc-cap{font-size:11.5px;color:var(--muted);font-weight:700}
+.hmc-d .hc-up,.hmc-d .hc-dn,.hmc-d .hc-eq{margin:0;font-size:11.5px;padding:0 5px}
 .hm-drop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;border:2.5px dashed #ffbfae;border-radius:18px;background:linear-gradient(135deg,#fff4ef,#fff9f6);padding:6px 10px}
 .hm-drop.over{border-color:#ef5b4c;background:#ffe9e3}
 .hm-kk{width:34px;height:34px}
@@ -1259,7 +1414,7 @@ body{overflow-x:clip}
       <details class="gi"><summary><span class="gi-ic">🪟</span><span>게임 위에 작게 띄우기 (미니 창)</span><span class="gi-more">더보기</span></summary><div class="gi-body"><ul><li>맨 위 <b>미니 창</b>을 누르면 지금 시세·구매 신호·<b>요혼석 수급처 비교 그래프</b>·<b>빠른 이득 계산</b>·남는 장비 TOP 3만 담은 작은 창이 떠요.</li><li>미니 창 💰 시세 맨 위 <b>📷 캡처 넣기</b> 칸에 거래소 캡처를 넣으면(사진 고르기·끌어다 놓기·Ctrl+V) 깨비가 바로 읽고, <b>✅ 채우고 기록</b>을 누르면 큰 화면에도 반영돼요. 자세히 고치고 싶으면 큰 화면 검토 표에서 확인하세요.</li><li>미니 창 위쪽 <b>💰 시세 · ⏰ 알리미 · ✅ 숙제 · ⚔️ 파티</b> 버튼으로 보일 내용을 골라요. <b>PC</b>는 여러 개를 함께 켜서 한 창에 위아래로 볼 수 있고, <b>폰</b>은 하나씩 바꿔 봐요. 각 탭의 ‘미니 창’ 버튼을 누르면 그 탭 내용으로 열려요. (브라우저가 게임 위 창을 하나만 허용해서, 여러 내용을 한 창에 모아 보여줘요.)</li><li>미니 창의 ‘지금 시세’ 옆 선택칸으로 <b>요혼석 단가 기준</b>(가장 싼 곳 자동 / 수급처 지정)을 바로 바꿀 수 있어요. 큰 화면 기준도 같이 바뀌어요.</li><li><b>PC 크롬·엣지</b>: 게임 위에 항상 떠 있는 별도 창으로 열리고, 크기와 위치를 자유롭게 바꿀 수 있어요.</li><li><b>폰</b>: 안드로이드에서 앱을 <b>팝업 보기</b>나 <b>분할 화면</b>으로 열면 창이 작아지는 순간 <b>자동으로 미니 화면이 창을 꽉 채워요.</b> 창을 다시 크게 하면 원래 화면으로 돌아오고, <b>큰 화면으로</b>를 눌러도 돼요. (팝업 보기: 최근 앱 화면에서 앱 아이콘을 길게 누르기)</li><li>일반 폰 화면에서 <b>미니 창</b>을 누르면 미니 화면이 전체를 채워서 크게 보여요.</li></ul></div></details>
       <details class="gi"><summary><span class="gi-ic">📲</span><span>앱으로 설치·업데이트</span><span class="gi-more">더보기</span></summary><div class="gi-body"><ul><li><b>PC(크롬·엣지)</b>: 맨 위 <b>📲 앱 설치</b> 또는 주소창 오른쪽 설치 아이콘</li><li><b>안드로이드</b>: <b>📲 앱 설치</b> 또는 ⋮ → ‘앱 설치’ · <b>아이폰</b>: 사파리 공유 버튼 → ‘홈 화면에 추가’</li><li>카톡에서 열었다면 ⋮ → <b>다른 브라우저로 열기</b>를 해야 설치할 수 있어요.</li><li>새 버전이 나오면 맨 위에 알림이 뜨고, <b>지금 업데이트</b>를 누르면 기록은 그대로 두고 최신으로 바뀌어요.</li></ul></div></details>
       <details class="gi"><summary><span class="gi-ic">⏰</span><span>알리미 · 숙제 체크리스트</span><span class="gi-more">더보기</span></summary><div class="gi-body"><ul><li>맨 위 <b>⏰ 알리미</b> 탭: 필드보스(매일 21시), 낙화의 전장 보스(매일 22시), 차원점령전(화요일 21시 30분)을 켜면 <b>10분·5분·1분 전</b>에 알려주고, 1분 전부터 화면 위에 초 단위 타이머가 떠요. 시작 후 <b>10분 동안은 ‘진행 중’</b>으로 보이다가 자동으로 꺼지고 다음 일정으로 넘어가요(✕로 먼저 닫을 수도 있어요). 시간마다 따로 켜고 끌 수 있어요.</li><li>문파 컨텐츠(요신 토벌령·결계지 방어·미혹의 정원·신기 쟁탈전)는 우리 문파 시간과 요일을 직접 넣으면 같은 방식으로 알려줘요. 처음엔 <b>매일</b>로 되어 있고, 요일을 누르면 <b>그 요일만</b> 남아요. 다른 요일을 더 누르면 추가되고, 다시 매일로 하려면 <b>매일</b>을 누르세요.</li><li><b>📱 앱이 꺼져 있어도 알림 받기</b>를 켜면 앱을 닫아도 알림이 와요. 안드로이드는 크롬에서, 아이폰은 사파리 → 홈 화면에 추가한 앱을 홈 화면 아이콘으로 열어서 켜야 해요(iOS 16.4 이상).</li><li>앱을 열어두면 <b>미니 창</b>이나 <b>팝업 보기</b>에서 다음 일정과 1분 타이머도 볼 수 있어요.</li><li>알림 소리는 <b>띠링 · 징 · 절 종소리 · 북 둥둥 · 방울 · 전자 알람 · 경보</b> 중에 고르고 크기도 조절할 수 있어요(▶ 미리 듣기). 앱이 꺼져 있을 때 오는 알림은 폰에 설정된 기본 알림음으로 울려요.</li><li>처음 한 번 <b>시스템 알림 허용</b>을 누르면 다른 창을 보고 있어도 알림이 떠요.</li><li><b>✅ 숙제</b> 탭: 일일(일일 퀘스트·단상점 교환·일일 비경 1시간, 매일 오전 5시 초기화)·주간(주간 퀘스트·주간 비경 5시간·승천의 탑·천요석 제작·상점 구매, 수요일 오전 5시 초기화) 숙제를 체크해요. 화요일 정한 시간에 안 한 주간 숙제를 알려줘요.</li></ul></div></details>
-      <details class="gi"><summary><span class="gi-ic">⚔️</span><span>레이드 파티 모집</span><span class="gi-more">더보기</span></summary><div class="gi-body"><ul><li><b>⚔️ 파티</b> 탭에서 먼저 <b>내 캐릭터</b>(닉네임·서버·공격력·저격/절명·도술 강화·용맹 장착·디버프 세팅)를 저장해요. 게임에서 찾아 초대할 수 있게 <b>닉네임은 정확히</b> 입력해 주세요.</li><li><b>+ 파티 만들기</b>: 레이드(악몽의 요람)·단계(1~5)·목표 등급(상관없음·D~S)·출발 시간·최소 조건을 정하면 목록에 올라가요. 파티는 <b>4인 고정</b>이에요.</li><li>내 캐릭터에 <b>레이드 패턴 숙련도</b>(미숙·숙지·빡숙)도 넣어요. 파티장은 ‘숙지 이상’처럼 조건을 걸 수 있어요.</li><li>서버는 게임 서버 15개 이름 × 1·2·3 = <b>45개</b> 중에 골라요(몽련·해월·괴량·아산·공월아·홍미희·강이태·소운·무이·묘롱·해일·백운·비영·복분·유희). 목록에 없는 새 서버는 ‘직접 입력’을 고르세요.</li><li>목록은 <b>서버별</b>로 나뉘어 보여요. 위쪽 서버 버튼으로 골라 보세요.</li><li>파티 카드는 인원에 따라 색이 바뀌어요. <b>2명 초록 · 3명 노랑 · 4명(마감) 빨강</b>. 맨 위 <b>전체화면</b>을 누르면 알리미·숙제·파티도 넓은 화면으로 볼 수 있어요(시세 탭은 기존 전체화면).</li><li>출발은 <b>모이면 바로 출발</b> 또는 <b>시간 정하기</b> 중에 골라요. 출발할 때 파티장이 <b>🚀 출발</b>을 누르면 파티원에게 알림이 가고 목록에서 사라져요.</li><li>구인할 땐 파티장으로 직접 파티를 만들고, 구직할 땐 지원하기 전에 게임에서 기존 파티를 미리 탈퇴해 주세요.</li><li>올라온 파티에서 <b>지원하기</b>를 누르면 내 스펙이 그대로 전달되고, 파티장이 <b>수락/거절</b>해요. 조건이 모자라면 ‘공격력 0.3만 부족’처럼 알려줘요.</li><li>여러 명이 한꺼번에 지원해도 모두 지원자 목록에 <b>먼저 지원한 순서</b>대로 쌓이고, 파티장이 고르면 돼요. 4명이 다 차면 남은 지원자에게는 ‘모집이 마감됐어요’ 알림이 가고 목록이 정리돼요. 동시에 수락을 눌러도 4명을 넘지 않아요.</li><li>파티장은 파티원 옆 <b>🚫 추방</b>을 두 번 눌러 내보낼 수 있어요. 추방된 사람은 그 파티에 다시 지원할 수 없고, 추방됐다는 알림이 가요. 미니 창에서도 추방할 수 있어요.</li><li><b>⏱ 레이드 타임어택 타이머</b>: 레이드에 들어가면 시작, 쓰러지면 사망 +. 지금 끝내면 받을 등급과 다음 컷까지 남은 시간이 보이고, 컷 30초·10초 전에 소리·진동으로 알려줘요. 클리어를 누르면 단계별 최고 기록이 남아요. 미니 창 ⏱ 타이머로 게임 위에 띄울 수 있어요.</li><li><b>💎 요혼석</b> 탭의 <b>천요석 · 멤버십</b>: 성장·전투 멤버십 10·20·30일 시세를 넣으면 1일당 가격과 <b>가성비 👍</b>를 보여줘요. 거래소 즐겨찾기 캡처를 넣으면 멤버십 종류와 기간까지 자동으로 읽어요(0골드는 매물 없음으로 빼요).</li><li><b>💎 요혼석</b> 탭의 <b>재료 · 전설 유물</b>: 철광석·옷감·피혁·보석, 전설 유물 6종 시세를 기록하고 그래프로 볼 수 있어요. 즐겨찾기 캡처로 자동 입력돼요.</li><li><b>📊 사냥</b> 탭: 사냥 측정 창 캡처를 넣으면 마릿수·정기단(아이템 칸의 까만 공)·요혼석(청록 보석)·엽전·측정 시간을 읽어서 분당·시간당으로 계산해요. 게임 전체 화면 캡처도 돼요. 이름을 붙여 저장하면 시간당 마릿수·정기단 순으로 비교할 수 있고 최고 기록에 🏆가 붙어요. 깨비 미니 📊 사냥에서도 캡처를 넣고 바로 저장할 수 있어요.</li><li><b>🎯 핀볼</b>: 게임 탭에서 🎯 핀볼을 고르면 참가자 구슬이 도깨비불 핀밭·깨비 방망이·엽전 범퍼·지그재그 고개·도깨비 풍차·움직이는 문을 지나 떨어져요. 배속(1·2·3·5배), 따라가기/전체 보기, 1등/꼴찌 당첨을 고를 수 있어요.</li><li><b>📷 캡처로 닉네임 넣기</b>: 문파원 목록 캡처를 넣으면 닉네임만 골라서 참가자에 넣어줘요(직책·전투력·접속 표시는 빼요).</li><li><b>🎡 룰렛</b> 탭: 참가자를 한 줄에 한 명씩(최대 50명) 넣고 돌리기! 당첨자 빼고 계속 돌리거나, <b>전체 순서 정하기</b>로 장비 고르는 순서를 한 번에 정할 수 있어요. 내 파티원을 바로 불러올 수도 있어요.</li><li>파티 탭 아래 <b>📊 등급컷과 단계 정보</b>에서 클리어 시간별 등급(S 4분·A 6분·B 9분·C 12분·D 15분), 단계별 입장 전투력과 보스 체력, S등급을 위한 파티 초당 피해를 볼 수 있어요.</li><li>꺼진 상태 알림을 켜 두면 지원이 오거나 수락됐을 때 앱이 꺼져 있어도 알려줘요.</li><li>목록은 파티 탭이나 미니 창(파티)을 볼 때만 10~30초마다 새로 고쳐지고, 3분간 손대지 않으면(내 파티·지원 중이면 10분) 자동으로 멈춰요. 화면을 누르면 다시 켜져요. 무료 서버를 아끼려고 기기당 하루 새로 고침 횟수에 여유 있는 한도가 있어요.</li><li>파티 모집과 꺼진 상태 알림은 <b>길드원 전용</b>일 수 있어요. ‘길드 코드를 입력해 주세요’가 뜨면 단톡방에 공유된 코드를 넣으세요. 코드가 바뀌면 다시 물어봐요(🔑 길드 코드 버튼으로 언제든 바꿀 수 있어요).</li><li>파티는 출발 2시간 뒤 자동으로 사라지고, 한 기기에서 한 번에 하나의 파티만 만들 수 있어요. 아래 <b>디버프 세팅 도술 순서</b>도 참고하세요.</li></ul></div></details>
+      <details class="gi"><summary><span class="gi-ic">⚔️</span><span>레이드 파티 모집</span><span class="gi-more">더보기</span></summary><div class="gi-body"><ul><li><b>⚔️ 파티</b> 탭에서 먼저 <b>내 캐릭터</b>(닉네임·서버·공격력·저격/절명·도술 강화·용맹 장착·디버프 세팅)를 저장해요. 게임에서 찾아 초대할 수 있게 <b>닉네임은 정확히</b> 입력해 주세요.</li><li><b>+ 파티 만들기</b>: 레이드(악몽의 요람)·단계(1~5)·목표 등급(상관없음·D~S)·출발 시간·최소 조건을 정하면 목록에 올라가요. 파티는 <b>4인 고정</b>이에요.</li><li>내 캐릭터에 <b>레이드 패턴 숙련도</b>(미숙·숙지·빡숙)도 넣어요. 파티장은 ‘숙지 이상’처럼 조건을 걸 수 있어요.</li><li>서버는 게임 서버 15개 이름 × 1·2·3 = <b>45개</b> 중에 골라요(몽련·해월·괴량·아산·공월아·홍미희·강이태·소운·무이·묘롱·해일·백운·비영·복분·유희). 목록에 없는 새 서버는 ‘직접 입력’을 고르세요.</li><li>목록은 <b>서버별</b>로 나뉘어 보여요. 위쪽 서버 버튼으로 골라 보세요.</li><li>파티 카드는 인원에 따라 색이 바뀌어요. <b>2명 초록 · 3명 노랑 · 4명(마감) 빨강</b>. 맨 위 <b>전체화면</b>을 누르면 알리미·숙제·파티도 넓은 화면으로 볼 수 있어요(시세 탭은 기존 전체화면).</li><li>출발은 <b>모이면 바로 출발</b> 또는 <b>시간 정하기</b> 중에 골라요. 출발할 때 파티장이 <b>🚀 출발</b>을 누르면 파티원에게 알림이 가고 목록에서 사라져요.</li><li>구인할 땐 파티장으로 직접 파티를 만들고, 구직할 땐 지원하기 전에 게임에서 기존 파티를 미리 탈퇴해 주세요.</li><li>올라온 파티에서 <b>지원하기</b>를 누르면 내 스펙이 그대로 전달되고, 파티장이 <b>수락/거절</b>해요. 조건이 모자라면 ‘공격력 0.3만 부족’처럼 알려줘요.</li><li>여러 명이 한꺼번에 지원해도 모두 지원자 목록에 <b>먼저 지원한 순서</b>대로 쌓이고, 파티장이 고르면 돼요. 4명이 다 차면 남은 지원자에게는 ‘모집이 마감됐어요’ 알림이 가고 목록이 정리돼요. 동시에 수락을 눌러도 4명을 넘지 않아요.</li><li>파티장은 파티원 옆 <b>🚫 추방</b>을 두 번 눌러 내보낼 수 있어요. 추방된 사람은 그 파티에 다시 지원할 수 없고, 추방됐다는 알림이 가요. 미니 창에서도 추방할 수 있어요.</li><li><b>⏱ 레이드 타임어택 타이머</b>: 레이드에 들어가면 시작, 쓰러지면 사망 +. 지금 끝내면 받을 등급과 다음 컷까지 남은 시간이 보이고, 컷 30초·10초 전에 소리·진동으로 알려줘요. 클리어를 누르면 단계별 최고 기록이 남아요. 미니 창 ⏱ 타이머로 게임 위에 띄울 수 있어요.</li><li><b>💎 요혼석</b> 탭의 <b>천요석 · 멤버십</b>: 성장·전투 멤버십 10·20·30일 시세를 넣으면 1일당 가격과 <b>가성비 👍</b>를 보여줘요. 거래소 즐겨찾기 캡처를 넣으면 멤버십 종류와 기간까지 자동으로 읽어요(0골드는 매물 없음으로 빼요).</li><li><b>💎 요혼석</b> 탭의 <b>재료 · 전설 유물</b>: 철광석·옷감·피혁·보석, 전설 유물 6종 시세를 기록하고 그래프로 볼 수 있어요. 즐겨찾기 캡처로 자동 입력돼요.</li><li><b>📊 사냥</b> 탭: 사냥 측정 창 캡처를 넣으면 마릿수·정기단(아이템 칸의 까만 공)·요혼석(청록 보석)·엽전·측정 시간을 읽어서 분당·시간당으로 계산해요. 게임 전체 화면 캡처도 돼요. 기록의 ⚖️ 비교를 누르면 여러 기록을 나란히 비교하고, 깨비 미니에서는 A·B 두 기록을 골라 비교해요. 이름을 붙여 저장하면 시간당 마릿수·정기단 순으로 비교할 수 있고 최고 기록에 🏆가 붙어요. 깨비 미니 📊 사냥에서도 캡처를 넣고 바로 저장할 수 있어요.</li><li><b>⚔️ 재조율</b>: 게임 탭에서 ⚔️ 재조율을 고르면 전설 무기 옵션 4줄 재조율을 게임 확률표 그대로 돌려볼 수 있어요. 내 옵션이 상위 몇 %인지(내 옵션 평가), 원하는 옵션이 뜰 확률과 평균 금전(목표 옵션 확률), 옵션 확률표도 볼 수 있고, 깨비 미니 🎲 재조율에서도 돼요.</li><li><b>🎯 핀볼</b>: 게임 탭에서 🎯 핀볼을 고르면 참가자 구슬이 도깨비불 핀밭·깨비 방망이·엽전 범퍼·지그재그 고개·도깨비 풍차·움직이는 문을 지나 떨어져요. 배속(1·2·3·5배), 따라가기/전체 보기, 1등/꼴찌 당첨을 고를 수 있어요.</li><li><b>📷 캡처로 닉네임 넣기</b>: 문파원 목록 캡처를 넣으면 닉네임만 골라서 참가자에 넣어줘요(직책·전투력·접속 표시는 빼요).</li><li><b>🎡 룰렛</b> 탭: 참가자를 한 줄에 한 명씩(최대 50명) 넣고 돌리기! 당첨자 빼고 계속 돌리거나, <b>전체 순서 정하기</b>로 장비 고르는 순서를 한 번에 정할 수 있어요. 내 파티원을 바로 불러올 수도 있어요.</li><li>파티 탭 아래 <b>📊 등급컷과 단계 정보</b>에서 클리어 시간별 등급(S 4분·A 6분·B 9분·C 12분·D 15분), 단계별 입장 전투력과 보스 체력, S등급을 위한 파티 초당 피해를 볼 수 있어요.</li><li>꺼진 상태 알림을 켜 두면 지원이 오거나 수락됐을 때 앱이 꺼져 있어도 알려줘요.</li><li>목록은 파티 탭이나 미니 창(파티)을 볼 때만 10~30초마다 새로 고쳐지고, 3분간 손대지 않으면(내 파티·지원 중이면 10분) 자동으로 멈춰요. 화면을 누르면 다시 켜져요. 무료 서버를 아끼려고 기기당 하루 새로 고침 횟수에 여유 있는 한도가 있어요.</li><li>파티 모집과 꺼진 상태 알림은 <b>길드원 전용</b>일 수 있어요. ‘길드 코드를 입력해 주세요’가 뜨면 단톡방에 공유된 코드를 넣으세요. 코드가 바뀌면 다시 물어봐요(🔑 길드 코드 버튼으로 언제든 바꿀 수 있어요).</li><li>파티는 출발 2시간 뒤 자동으로 사라지고, 한 기기에서 한 번에 하나의 파티만 만들 수 있어요. 아래 <b>디버프 세팅 도술 순서</b>도 참고하세요.</li></ul></div></details>
       <details class="gi"><summary><span class="gi-ic">💬</span><span>건의·오류 알려주기</span><span class="gi-more">더보기</span></summary><div class="gi-body"><ul><li>맨 위 <b>💬 건의하기</b>에서 종류를 고르고 내용을 적어 <b>보내기</b> → 열린 페이지에서 <b>Create</b>.</li><li>잘 안 읽힌 스크린샷은 그 페이지에 끌어다 놓으면 같이 보낼 수 있어요.</li><li>GitHub 계정이 없다면 <b>내용 복사</b>로 단톡방에 보내 주세요.</li></ul></div></details>
       <details class="gi hero-only"><summary><span class="gi-ic">📦</span><span>분해량·환산 기준</span><span class="gi-more">더보기</span></summary><div class="gi-body"><ul><li><b>개방</b>(요혼석만): 무기 135·335·635·1,035·1,535 / 방어구 55·95·155·235·335 / 장신구 65·115·195·294·425</li><li><b>돌파</b>(천요석/요혼석): 무기 18/1,595 ~ 270/1,835 · 방어구 7/359 ~ 105/455 · 장신구 10/457 ~ 137/585</li><li>모든 분해량은 여러 번 분해했을 때의 <b>평균값(중간값)</b>이라 실제와 조금 다를 수 있어요.</li><li>요혼석 환산: 희귀아이템 1~3개(평균 2개), 만귀령패 4인 품앗이 쉬움 600개·보통 1,200개, 가루 100개 = 요혼석 1개.</li></ul></div></details>
       <details class="gi"><summary><span class="gi-ic">ℹ️</span><span>알아두면 좋은 것</span><span class="gi-more">더보기</span></summary><div class="gi-body"><ul><li>패치로 분해량·환산 기준이 바뀌면 관리자가 업데이트로 반영해요.</li><li>거래소 수수료는 계산에 들어가 있지 않아요.</li><li>잘못 넣은 기록은 ‘기록’ 목록에서 ×로 지울 수 있어요. 영웅장비 시세 칸만 다시 채우고 싶으면 <b>영웅장비 시세만 비우기</b>(두 번 누르기), 처음부터 다시 하려면 <b>전체 초기화</b>를 누르세요.</li><li>기록은 이 기기의 앱(브라우저) 안에 저장돼요. 다른 기기에서는 빈 시세표로 시작하고, 사이트 데이터를 지우면 기록도 지워져요.</li></ul></div></details>
@@ -1497,9 +1652,9 @@ body{overflow-x:clip}
   </section>
 
   <section id="tab-roulette" class="tabpane" hidden aria-labelledby="h-rl">
-    <h2 id="h-rl">깨비 룰렛 · 깨비 핀볼</h2>
+    <h2 id="h-rl">깨비 게임</h2>
     <p class="small" style="margin:0 0 10px">커피 살 사람, 디버프 맡을 사람, 장비 고르는 순서까지 깨비가 공평하게 정해줘요. 최대 50명. 문파원 목록 캡처를 넣으면 닉네임이 자동으로 들어가요.</p>
-    <div class="seg rl-game" role="group" aria-label="게임 고르기"><button data-rlg="wheel" aria-pressed="true">🎡 룰렛</button><button data-rlg="pinball" aria-pressed="false">🎯 핀볼</button></div>
+    <div class="seg rl-game" role="group" aria-label="게임 고르기"><button data-rlg="wheel" aria-pressed="true">🎡 룰렛</button><button data-rlg="pinball" aria-pressed="false">🎯 핀볼</button><button data-rlg="reroll" aria-pressed="false">⚔️ 재조율</button></div>
     <div class="rl-wrap">
       <div class="rl-stage pb-stage" id="pbBox" hidden>
         <div class="pb-ctrl"><span class="pb-lab">배속</span><span class="seg"><button data-pbs="1" aria-pressed="false">1×</button><button data-pbs="2" aria-pressed="true">2×</button><button data-pbs="3" aria-pressed="false">3×</button><button data-pbs="5" aria-pressed="false">5×</button></span>
@@ -1525,6 +1680,7 @@ body{overflow-x:clip}
         <div class="rl-histbox"><div class="pt-h">최근 결과</div><ul id="rlHist"></ul></div>
       </div>
     </div>
+    <div class="rr-box" id="rrBox" hidden></div>
   </section>
 
   <section id="tab-hunt" class="tabpane" hidden aria-labelledby="h-hunt">
@@ -1595,7 +1751,7 @@ body{overflow-x:clip}
 </div>
 
 <div id="mini" class="mini" hidden role="dialog" aria-label="미니 시세 창">
-  <div class="mini-bar" id="miniBar"><span class="kk mini-kk" id="miniKk"></span><b>깨비 미니</b><div class="mini-mods" id="miniMods" role="group" aria-label="미니 창에 보일 것"><button data-mm="price" title="시세">💰<span> 시세</span></button><button data-mm="alarm" title="알리미">⏰<span> 알리미</span></button><button data-mm="todo" title="숙제">✅<span> 숙제</span></button><button data-mm="party" title="파티">⚔️<span> 파티</span></button><button data-mm="timer" title="타이머">⏱<span> 타이머</span></button><button data-mm="hunt" title="사냥 기록">📊<span> 사냥</span></button></div><span class="small mini-drag">여기를 잡고 옮기세요</span><span style="flex:1"></span><button id="miniClose" aria-label="미니 창 닫기">✕</button></div>
+  <div class="mini-bar" id="miniBar"><span class="kk mini-kk" id="miniKk"></span><b>깨비 미니</b><div class="mini-mods" id="miniMods" role="group" aria-label="미니 창에 보일 것"><button data-mm="price" title="시세">💰<span> 시세</span></button><button data-mm="alarm" title="알리미">⏰<span> 알리미</span></button><button data-mm="todo" title="숙제">✅<span> 숙제</span></button><button data-mm="party" title="파티">⚔️<span> 파티</span></button><button data-mm="timer" title="타이머">⏱<span> 타이머</span></button><button data-mm="hunt" title="사냥 기록">📊<span> 사냥</span></button><button data-mm="reroll" title="무기 옵션 재조율">🎲<span> 재조율</span></button></div><span class="small mini-drag">여기를 잡고 옮기세요</span><span style="flex:1"></span><button id="miniClose" aria-label="미니 창 닫기">✕</button></div>
   <div class="mini-hint small" id="miniHint" hidden>이 브라우저에서는 페이지 안에만 띄워져요. 게임 위에 띄우려면 PC는 <b>크롬·엣지</b>에서 열고, 안드로이드는 앱을 <b>팝업 보기·분할 화면</b>으로 여세요.</div>
   <div class="mini-body">
     <div class="mini-alarm" id="miniAlarm"></div>
@@ -1621,6 +1777,7 @@ body{overflow-x:clip}
       </div>
       <div class="mini-h" style="margin-top:6px">최근 기록</div><div id="hmRecent"></div>
     </div></div>
+    <div class="mm-pane" data-pane="reroll" hidden id="rmPane"><div class="mini-col" id="rmBox"></div></div>
     <div class="mm-pane" data-pane="timer" hidden><div class="mini-col tt-box tt-mini" id="ttMini"></div></div>
     <div class="mm-pane" data-pane="party" hidden><div class="mini-col"><div class="mini-h">⚔️ 레이드 파티 <span id="mmPtSv"></span></div><div id="miniParty"></div></div></div>
   </div>
@@ -1657,5 +1814,6 @@ body{overflow-x:clip}
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script src="hunt.js"></script>
+<script src="reroll.js"></script>
 </body>
 </html>

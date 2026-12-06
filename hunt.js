@@ -274,7 +274,8 @@ function saveRec(prefix){
   const name=(($$(prefix+"Name")||{}).value||"").trim().slice(0,30)||defName();
   const prevAvg=avg("kills");
   const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), t:Date.now(), name, kills:c.kills, jg:c.jg, yj:c.yj??null, yh:c.yh??null, sec:c.sec, bag:c.bag||null, v:2};
-  H.recs.push(rec); H.recs=H.recs.slice(-300); save();
+  const prevLast=H.recs.slice().sort((x,y)=>y.t-x.t)[0];
+  H.recs.push(rec); H.recs=H.recs.slice(-300); if(prevLast){ H.mcA=prevLast.id; H.mcB=rec.id; } save();   // 미니 비교: 방금 기록 vs 바로 전 기록
   const kh=rate(rec.kills,rec.sec).hour; let line=`💾 “${e_(name)}” 저장했어요.`;
   if(prevAvg && kh){ const p=Math.round((kh-prevAvg)/prevAvg*100); line+= p>=0? ` 평균보다 시간당 마릿수 <b>+${p}%</b> 👍` : ` 평균보다 시간당 마릿수 <b>${p}%</b>`; }
   if(isBest(rec,"kills")) line+=" 🏆 시간당 마릿수 최고 기록!";
@@ -298,7 +299,7 @@ function renderList(){
       return `<div class="hu-rec" data-id="${r.id}">
         <div class="hu-rec-top"><b class="hu-name">${e_(r.name)}</b>${r===bk&&H.recs.length>1?`<span class="hu-best">🏆 마릿수 최고</span>`:""}${r===bj&&H.recs.length>1?`<span class="hu-best jg">🏆 정기단 최고</span>`:""}
           <span class="hu-date">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")} · ⏱ ${fmtT(r.sec)}</span>
-          <span class="hu-acts"><button class="btn2" data-hu="rename" title="이름 바꾸기">✏️</button><button class="btn2" data-hu="del" title="지우기">🗑</button></span></div>
+          <span class="hu-acts"><button class="btn2 hu-cmpb${(H.cmp||[]).includes(r.id)?" on":""}" data-hu="cmp" title="비교에 넣기/빼기" aria-pressed="${(H.cmp||[]).includes(r.id)}">⚖️ 비교</button><button class="btn2" data-hu="rename" title="이름 바꾸기">✏️</button><button class="btn2" data-hu="del" title="지우기">🗑</button></span></div>
         <div class="hu-bars">
           <div class="hu-bar"><span class="hu-bl">👹 ${fmtN(r.kills)}마리</span><i><u style="width:${Math.max(2,(k.hour||0)/mk*100)}%"></u></i><span class="hu-bv">분당 <b>${fmt1(k.min)}</b> · 시간당 <b>${fmtN(k.hour)}</b></span></div>
           <div class="hu-bar jg"><span class="hu-bl">⚫ ${fmtN(r.jg)}</span><i><u style="width:${Math.max(2,(j.hour||0)/mj*100)}%"></u></i><span class="hu-bv">분당 <b>${fmt1(j.min)}</b> · 시간당 <b>${fmtN(j.hour)}</b></span></div>
@@ -307,12 +308,68 @@ function renderList(){
         </div></div>`; }).join("")
       : `<div class="hu-empty">${typeof kkSay==="function"?kkSay("sleepy","아직 기록이 없어요. 측정 창 캡처를 넣어 봐!"):"아직 기록이 없어요"}</div>`;
   }
+  renderCmp(); renderMiniCmp();
   const mini=$$("hmRecent");
   if(mini) mini.innerHTML = H.recs.length ? H.recs.slice().sort((a,b)=>b.t-a.t).slice(0,3).map(r=>`<div class="hm-row"><b>${e_(r.name)}</b><span>👹 시간당 <b>${fmtN(hourOf(r,"kills"))}</b></span><span>⚫ 시간당 <b>${fmtN(hourOf(r,"jg"))}</b></span>${r.yh!=null?`<span>💎 시간당 <b>${fmtN(hourOf(r,"yh"))}</b></span>`:""}</div>`).join("") : `<div class="small">저장한 기록이 여기 보여요</div>`;
 }
+/* ---------- ⚖️ 기록 비교 ---------- */
+const MET=[["kills","👹","마릿수"],["jg","⚫","정기단"],["yh","💎","요혼석"],["yj","🪙","엽전"]];
+const CMP_MAX=6;
+const cmpRecs=()=>(H.cmp||[]).map(id=>H.recs.find(r=>r.id===id)).filter(Boolean);
+function toggleCmp(id){ H.cmp=(H.cmp||[]).filter(x=>H.recs.some(r=>r.id===x));
+  if(H.cmp.includes(id)) H.cmp=H.cmp.filter(x=>x!==id); else { H.cmp.push(id); if(H.cmp.length>CMP_MAX) H.cmp=H.cmp.slice(-CMP_MAX); }
+  save(); renderList(); if(H.cmp.length>=2) $$("huCmp")?.scrollIntoView({behavior:"smooth",block:"nearest"}); }
+const pctHTML=(v,base)=>{ if(v==null||base==null||!isFinite(v)||!isFinite(base)||base<=0) return ""; const p=Math.round((v-base)/base*100);
+  return p===0? `<span class="hc-eq">±0%</span>` : p>0? `<span class="hc-up">▲ ${p}%</span>` : `<span class="hc-dn">▼ ${-p}%</span>`; };
+const dstr=r=>{ const d=new Date(r.t); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+function renderCmp(){
+  let box=$$("huCmp");
+  if(!box){ const list=$$("huList"), head=list && list.parentNode.querySelector(".hu-head"); if(!list) return; box=list.ownerDocument.createElement("div"); box.id="huCmp"; box.className="hu-cmp"; (head||list).before(box); box.addEventListener("click",onCmpClick); }
+  if(H.recs.length<2){ box.hidden=true; return; } box.hidden=false;
+  const rs=cmpRecs();
+  const tools=`<span class="hu-cmp-tools"><button class="btn2" data-hc="recent2">최근 2개</button><button class="btn2" data-hc="best">🏆 최고 vs 최근</button>${rs.length?`<button class="btn2" data-hc="clear">비우기</button>`:""}</span>`;
+  if(rs.length<2){ box.innerHTML=`<div class="hu-cmp-head"><h3>⚖️ 기록 비교</h3>${tools}</div><p class="small hu-cmp-hint">${rs.length? `<b>${e_(rs[0].name)}</b> 골랐어요. 하나 더 고르면 바로 비교해요.` : `아래 기록의 <b>⚖️ 비교</b>를 2개 이상 누르거나, 위 버튼으로 바로 비교해 보세요. (최대 ${CMP_MAX}개)`}</p>`; return; }
+  const base=rs[0];
+  const rows=MET.filter(([k])=>rs.some(r=>r[k]!=null)).map(([k,ic,lab])=>{
+    const hs=rs.map(r=>hourOf(r,k)), mx=Math.max(...hs.filter(v=>v!=null&&isFinite(v)),0);
+    return `<tr><th>${ic} ${lab}<small>시간당</small></th>${rs.map((r,i)=>{ const v=hs[i], m=rate(r[k],r.sec).min, top=v!=null&&mx>0&&v===mx&&rs.length>1;
+      return `<td class="${top?"top":""}${i===0?" base":""}"><b>${fmtN(v)}</b>${top?`<span class="hc-crown">🏆</span>`:""}<small>분당 ${fmt1(m)}</small>${i>0?pctHTML(v,hourOf(base,k)):""}<i class="hc-bar"><u style="width:${v&&mx?Math.max(3,v/mx*100):0}%"></u></i></td>`; }).join("")}</tr>`; }).join("");
+  box.innerHTML=`<div class="hu-cmp-head"><h3>⚖️ 기록 비교 <span class="small">${rs.length}개</span></h3>${tools}</div>
+    <p class="small hu-cmp-hint">첫 칸이 <b>기준</b>이에요. 다른 기록 이름을 누르면 그 기록이 기준이 돼요. ▲▼는 기준보다 시간당 몇 % 많고 적은지예요.</p>
+    <div class="hu-cmp-scroll"><table class="hu-cmp-t"><thead><tr><th></th>${rs.map((r,i)=>`<th class="${i===0?"base":""}"><button class="hc-name" data-hc="base" data-id="${r.id}" title="기준으로">${e_(r.name)}</button>${i===0?`<em class="hc-basetag">기준</em>`:""}<button class="hc-x" data-hc="rm" data-id="${r.id}" title="비교에서 빼기">✕</button><small>${dstr(r)} · ⏱ ${fmtT(r.sec)}</small></th>`).join("")}</tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+function onCmpClick(ev){
+  const b=ev.target.closest("[data-hc]"); if(!b) return; const a=b.dataset.hc, id=b.dataset.id;
+  const byNew=H.recs.slice().sort((x,y)=>y.t-x.t);
+  if(a==="recent2") H.cmp=byNew.slice(0,2).map(r=>r.id).reverse();
+  if(a==="best"){ const best=H.recs.slice().sort((x,y)=>(hourOf(y,"kills")??-1)-(hourOf(x,"kills")??-1))[0], last=byNew[0]; H.cmp= best===last? byNew.slice(0,2).map(r=>r.id) : [best.id,last.id]; }
+  if(a==="clear") H.cmp=[];
+  if(a==="rm") H.cmp=(H.cmp||[]).filter(x=>x!==id);
+  if(a==="base") H.cmp=[id,...(H.cmp||[]).filter(x=>x!==id)];
+  save(); renderList();
+}
+// 미니: 두 기록(A·B)을 골라 한눈에
+function renderMiniCmp(){
+  let box=$$("hmCmp");
+  if(!box){ const rec=$$("hmRecent"); if(!rec) return; box=rec.ownerDocument.createElement("div"); box.id="hmCmp"; box.className="hm-cmp"; rec.after(box);
+    box.addEventListener("change",e=>{ const s=e.target.closest("select[data-hm]"); if(!s) return; H[s.dataset.hm==="a"?"mcA":"mcB"]=s.value; save(); renderMiniCmp(); });
+    box.addEventListener("click",e=>{ const b=e.target.closest("[data-hmc]"); if(!b) return; if(b.dataset.hmc==="swap"){ const t=H.mcA; H.mcA=H.mcB; H.mcB=t; save(); renderMiniCmp(); } }); }
+  if(H.recs.length<2){ box.innerHTML=""; box.hidden=true; return; } box.hidden=false;
+  const byNew=H.recs.slice().sort((x,y)=>y.t-x.t), has=id=>H.recs.some(r=>r.id===id);
+  if(!has(H.mcA)) H.mcA=byNew[1].id; if(!has(H.mcB) || H.mcB===H.mcA) H.mcB=(byNew.find(r=>r.id!==H.mcA)||byNew[0]).id;
+  const A=H.recs.find(r=>r.id===H.mcA), B=H.recs.find(r=>r.id===H.mcB);
+  const opt=sel=>byNew.map(r=>`<option value="${r.id}"${r.id===sel?" selected":""}>${e_(r.name)} · ${dstr(r)}</option>`).join("");
+  const rows=MET.filter(([k])=>A[k]!=null||B[k]!=null).map(([k,ic,lab])=>{ const a=hourOf(A,k), b=hourOf(B,k);
+    return `<div class="hmc-row"><span class="hmc-l">${ic} ${lab}</span><b>${fmtN(a)}</b><b>${fmtN(b)}</b><span class="hmc-d">${pctHTML(b,a)}</span></div>`; }).join("");
+  box.innerHTML=`<div class="hmc-head">⚖️ 비교 <span class="small">시간당</span><button class="btn2 hmc-swap" data-hmc="swap" title="A·B 바꾸기">⇄</button></div>
+    <div class="hmc-sel"><label>A<select data-hm="a">${opt(H.mcA)}</select></label><label>B<select data-hm="b">${opt(H.mcB)}</select></label></div>
+    <div class="hmc-row hmc-cap"><span></span><span>A</span><span>B</span><span>B−A</span></div>${rows}`;
+}
 function onListClick(ev){
   const b=ev.target.closest("[data-hu]"); if(!b) return; const id=b.closest("[data-id]")?.dataset.id; const r=H.recs.find(x=>x.id===id); if(!r) return;
-  if(b.dataset.hu==="del"){ if(!b.dataset.armed){ b.dataset.armed="1"; b.textContent="한 번 더"; setTimeout(()=>{ b.dataset.armed=""; b.textContent="🗑"; },2500); return; } H.recs=H.recs.filter(x=>x!==r); save(); renderList(); }
+  if(b.dataset.hu==="del"){ if(!b.dataset.armed){ b.dataset.armed="1"; b.textContent="한 번 더"; setTimeout(()=>{ b.dataset.armed=""; b.textContent="🗑"; },2500); return; } H.recs=H.recs.filter(x=>x!==r); H.cmp=(H.cmp||[]).filter(x=>x!==r.id); save(); renderList(); }
+  if(b.dataset.hu==="cmp"){ toggleCmp(r.id); }
   if(b.dataset.hu==="rename"){ const n=prompt("기록 이름", r.name); if(n!=null && n.trim()){ r.name=n.trim().slice(0,30); save(); renderList(); } }
 }
 function bind(){
