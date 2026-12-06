@@ -50,15 +50,15 @@ function grayC(P,b,sc){ const x0=Math.max(0,Math.round(b.x0)), x1=Math.min(P.W,M
   g2.putImageData(id,0,0); const c=document.createElement('canvas'); c.width=Math.round(cw*sc)+40; c.height=Math.round(ch*sc)+40; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(s2,20,20,cw*sc,ch*sc); return c; }
 // 아이템 칸 가운데를 보고 무슨 아이템인지 점수(0~1)
 //  orb(정기단, 까만 공): 채도 낮은 회색이 대부분이고 밝기가 고름 — 상자처럼 회색 섞인 아이템은 밝기 차가 커서 빠짐
-//  yohon(요혼석, 파란 구슬): 파란색이 대부분 — 청록 결정·반짝이 주머니는 파란 비율이 낮아서 빠짐
+//  yohon(요혼석, 청록 보석): 청록색이 대부분 — 파란 구슬은 파란색이 강해서, 반짝이 주머니는 청록 비율이 낮아서 빠짐
 function itemScore(P,x0,y0,S,kind){
   const a=Math.round(x0+S*0.2), b=Math.round(x0+S*0.65), c=Math.round(y0+S*0.2), d=Math.round(y0+S*0.65);
   if(a<0||c<0||b>P.W||d>P.H||b-a<4||d-c<4) return 0;
-  let n=0, low=0, blue=0, lum=0, lum2=0; const st=Math.max(1,Math.floor((b-a)/24));
+  let n=0, low=0, blue=0, cyan=0, lum=0, lum2=0; const st=Math.max(1,Math.floor((b-a)/24));
   for(let y=c;y<d;y+=st) for(let x=a;x<b;x+=st){ const i=(y*P.W+x)*4, r=P.orig[i],g=P.orig[i+1],bb=P.orig[i+2], mx=Math.max(r,g,bb), mn=Math.min(r,g,bb), l=(r+g+bb)/3;
-    n++; lum+=l; lum2+=l*l; if(mx-mn<24) low++; if(bb-r>40 && bb>=g) blue++; }
+    n++; lum+=l; lum2+=l*l; if(mx-mn<24) low++; if(bb-r>40 && bb>=g) blue++; if(g-r>45 && bb-r>30 && Math.abs(g-bb)<45 && g>90) cyan++; }
   lum/=n; const sd=Math.sqrt(Math.max(0,lum2/n-lum*lum));
-  if(kind==="yohon") return (lum>25 && lum<190)? blue/n : 0;
+  if(kind==="yohon") return (lum>25 && lum<200)? (cyan/n)*(1-blue/n) : 0;
   return (lum>28 && lum<135 && sd/lum<0.5 && sd/lum>0.14)? low/n : 0;   // 너무 고른 건 빈 칸·배경
 }
 function mask(P,b,scale,thr){
@@ -143,7 +143,7 @@ async function readP(w,P,onStep){
   if(bagRow) jgTok=bagRow.ws.filter(x=>isNum(x) && x!==bagTok && x.x0>bagTok.x1).sort((a,b)=>digits(b.t).length-digits(a.t).length)[0]||null;
   if(!jgTok){ const below=rows.filter(r=>killTok? r.cy>killTok.cy+killTok.h : true).flatMap(r=>r.ws.filter(isNum)).filter(x=>x!==killTok && digits(x.t).length>=3); jgTok=below.sort((a,b)=>+digits(b.t)-+digits(a.t))[0]||null; }
   if(bagRow && !jgTok){ const y0=bagTok.y0-bagTok.h*0.3, y1=bagTok.y1+bagTok.h*0.3; jgTok={t:"", x0:bagTok.x1+(P.W-bagTok.x1)*0.35, x1:P.W-2, y0, y1, h:bagTok.h, cy:(y0+y1)/2, guess:true}; }
-  // ⑥ 아이템 칸: 정기단(까만 공)·요혼석(파란 구슬) — 칸 자리는 줍는 순서마다 달라서 모양·색으로 찾음
+  // ⑥ 아이템 칸: 정기단(까만 공)·요혼석(청록 보석) — 칸 자리는 줍는 순서마다 달라서 모양·색으로 찾음
   const oBag = bagTok || (P.hint && P.hint.bagTok);   // 잘라낸 화면에서 가방 숫자를 다시 못 읽었으면 처음 화면에서 찾은 자리를 씀
   if(!bag && P.hint) bag=P.hint.bag;
   const used=new Set([jgTok,killTok]);
@@ -159,7 +159,7 @@ async function readP(w,P,onStep){
     // 칸 숫자 후보: 가방 줄 아래, 글자 높이가 칸 숫자 크기쯤인 것
     const cands=ws.filter(x=>isNum(x) && !used.has(x) && x.cy>ylo && x.cy<yhi && x.h>D*0.022 && x.h<D*0.085);
     // 칸 숫자들의 보통 높이 — 조각 글자(잘린 윗줄 등)는 키가 달라서 뺌
-    const hs=cands.map(x=>x.h).sort((a,b)=>a-b), mT=hs[Math.floor(hs.length/2)]||D*0.045;
+    const mT=D*0.047;   // 칸 숫자 높이는 창 크기에 비례 (세 캡처에서 0.044~0.05)
     let best=null;
     for(const t of cands){ if(t.h<mT*0.7 || t.h>mT*1.4) continue;
       const i=Math.round((t.x1-(left+S))/pitch); if(i<0||i>4) continue;   // 한 줄에 5칸
@@ -168,7 +168,7 @@ async function readP(w,P,onStep){
         const sc=itemScore(P,colR-S,y1-S,S,kind); if(!best||sc>best.sc) best={sc,t,x0:colR-S,y1}; } }
     if(best && best.sc>=thrTok){
       // '1,817'이 '1,' '817'로 나뉘었으면 같은 칸 안의 왼쪽 조각을 붙임
-      let t=best.t; const lf=cands.filter(y=>y!==t && Math.abs(y.cy-t.cy)<t.h*0.6 && y.x1<=t.x0+2 && y.x0>best.x0);
+      let t=best.t; const lf=/^[,.]/.test(t.t)||/^\d{3}$/.test(t.t) ? cands.filter(y=>y!==t && Math.abs(y.cy-t.cy)<t.h*0.6 && y.x1<=t.x0+2 && y.x0>best.x0 && /[,.]$|^\d{1,3}$/.test(y.t) && !/[,.]/.test(t.t.slice(1))) : [];   // 쉼표 앞뒤로 나뉜 경우만 붙임
       used.add(best.t); lf.forEach(x=>used.add(x));
       if(lf.length){ const L=lf.sort((a,b)=>a.x0-b.x0)[0]; t={...t, t:digits(L.t)+digits(t.t), x0:L.x0}; }
       return t; }
@@ -184,17 +184,17 @@ async function readP(w,P,onStep){
     for(const yr of rowsY) for(let i=0;i<5;i++){ if(taken(i,yr)) continue; const x0=left+i*pitch, y0=yr+D*0.012-S; if(y0<bagTok.y1-D*0.01) continue;
       const wf=whiteBR(x0,y0); if(wf<0.03 || wf>0.5) continue;
       const sc=itemScore(P,x0,y0,S,kind); if(!bb||sc>bb.sc) bb={sc,x:x0,y:y0}; }
-    if(bb && bb.sc>=thrScan){ return {t:"", x0:bb.x+S*0.3, x1:bb.x+S*1.02, y0:bb.y+S*0.62, y1:bb.y+S*1.0, h:S*0.3, cy:bb.y+S*0.81, guess:true}; }
+    if(bb && bb.sc>=thrScan){ return {t:"", x0:bb.x+S*0.42, x1:bb.x+S*1.0, y0:bb.y+S*0.7, y1:bb.y+S*0.99, h:S*0.29, cy:bb.y+S*0.845, guess:true}; /* 숫자 자리만 딱 맞게: 아이콘 끝이 섞이면 8→3처럼 틀림 */ }
     return null;
   };
   const orbTok=findItem("orb",0.74,0.8), orbSeen=!!orbTok;
-  const yhTok=findItem("yohon",0.5,0.6), yhSeen=!!yhTok;
+  const yhTok=findItem("yohon",0.3,0.36), yhSeen=!!yhTok;
   if(!killTok){ const all=rows.flatMap(r=>r.ws.filter(isNum)).filter(x=>x!==jgTok); killTok=all.sort((a,b)=>a.cy-b.cy)[0]||null; }
   // ⑤ 숫자 칸만 잘라 여러 번 다시 읽고 가장 많이 나온 값을 고름 (149 → 1499 / 13,417 → 13,41 같은 실수 방지)
   await w.setParameters({tessedit_pageseg_mode:"7", tessedit_char_whitelist:"0123456789,:"});
   const vote=async(tok,isTime)=>{ if(!tok) return null; const b={x0:tok.x0-tok.h*0.5, x1:tok.x1+tok.h*0.6, y0:tok.y0-tok.h*0.35, y1:tok.y1+tok.h*0.35};
     const vals=[]; const first=isTime? tok.first : (tok.t? +digits(tok.t) : null); if(first!=null && !isNaN(first) && first>0) vals.push(first);
-    if(tok.guess){ b.x0=tok.x0; b.x1=tok.x1; }
+    if(tok.guess){ b.x0=tok.x0; b.x1=tok.x1; b.y0=tok.y0; b.y1=tok.y1; }
     if(P.cropped && !isTime){
       // 큰 화면에서 잘라낸 경우: 이미 키운 그림이라 더 키우면 5가 0·9로 뭉개짐 → 원래 크기 근처에서 여러 번 읽음
       await w.setParameters({tessedit_char_whitelist:"0123456789,", tessedit_pageseg_mode:"7"});
@@ -265,7 +265,7 @@ async function scan(files){
     syncForms();
     const miss=r.unsure;
     if(r.kills==null && r.jg==null && r.yj==null && r.yh==null){ setState("🙈 숫자를 못 찾았어요. 측정 창(마릿수·가방·시간)이 다 보이게 다시 찍어 주세요.","sad"); }
-    else setState((miss.length?`✨ 읽었어요! <span class="hu-unsure">확인해 주세요: ${miss.join(", ")}</span> 틀리면 칸을 고친 뒤 저장하세요.`:"✨ 다 읽었어요! 이름을 붙여 <b>저장</b>하면 기록에 남아요.")+((r.orbSeen&&r.yhSeen)?"":` <span class="small">${[!r.orbSeen&&"⚫ 정기단(까만 공)",!r.yhSeen&&"💎 요혼석(파란 구슬)"].filter(Boolean).join("·")} 칸은 못 찾아서 비워 뒀어요. 아직 안 주웠으면 0, 있으면 숫자를 넣어 주세요.</span>`), miss.length?"happy":"excited");
+    else setState((miss.length?`✨ 읽었어요! <span class="hu-unsure">확인해 주세요: ${miss.join(", ")}</span> 틀리면 칸을 고친 뒤 저장하세요.`:"✨ 다 읽었어요! 이름을 붙여 <b>저장</b>하면 기록에 남아요.")+((r.orbSeen&&r.yhSeen)?"":` <span class="small">${[!r.orbSeen&&"⚫ 정기단(까만 공)",!r.yhSeen&&"💎 요혼석(청록 보석)"].filter(Boolean).join("·")} 칸은 못 찾아서 비워 뒀어요. 아직 안 주웠으면 0, 있으면 숫자를 넣어 주세요.</span>`), miss.length?"happy":"excited");
   }catch(e){ setState("읽지 못했어요: "+(e.message||e),"sad"); }
   finally{ busy=false; ["huDrop","hmDrop"].forEach(id=>$$(id)?.classList.remove("busy")); }
 }
