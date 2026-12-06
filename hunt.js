@@ -40,7 +40,7 @@ function cropP(P,b){
   const cw=x1-x0, ch=y1-y0, k=Math.max(1,Math.min(3.2,1300/Math.max(cw,1)));
   const c=document.createElement("canvas"); c.width=Math.round(cw*k); c.height=Math.round(ch*k); const g=c.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(P.canvas,x0,y0,cw,ch,0,0,c.width,c.height);
   const map=t=>t&&{...t, x0:(t.x0-x0)*k, x1:(t.x1-x0)*k, y0:(t.y0-y0)*k, y1:(t.y1-y0)*k, cy:(t.cy-y0)*k, h:t.h*k};
-  return {W:c.width,H:c.height,orig:new Uint8ClampedArray(g.getImageData(0,0,c.width,c.height).data),canvas:c,cropped:true, hint:b.hint?{bagTok:map(b.hint.bagTok), h:b.hint.h*k, bag:b.hint.bag}:null};
+  return {W:c.width,H:c.height,orig:new Uint8ClampedArray(g.getImageData(0,0,c.width,c.height).data),canvas:c,cropped:true, hint:b.hint?{bagTok:map(b.hint.bagTok), h:b.hint.h*k, bag:b.hint.bag, B:b.hint.B!=null?(b.hint.B-x0)*k:null}:null};
 }
 // 흰 글씨만 남겨 흰 바탕 검은 글씨로 (영역·배율·밝기 기준을 바꿔 여러 번 읽기용)
 // 흑백(회색조) 읽기용: 흰 글자를 검게 바꾸고 색 있는 부분은 지움 — 잘라낸 큰 화면에서 5·9·0 구분이 더 잘 됨
@@ -48,13 +48,18 @@ function grayC(P,b,sc){ const x0=Math.max(0,Math.round(b.x0)), x1=Math.min(P.W,M
   const s2=document.createElement('canvas'); s2.width=cw; s2.height=ch; const g2=s2.getContext('2d'), id=g2.createImageData(cw,ch);
   for(let y=0;y<ch;y++) for(let x=0;x<cw;x++){ const i=((y0+y)*P.W+(x0+x))*4, j=(y*cw+x)*4; const r=P.orig[i],gg=P.orig[i+1],bb=P.orig[i+2], mx=Math.max(r,gg,bb), mn=Math.min(r,gg,bb); let v= mx-mn>70? 255 : 255-mn; v=Math.max(0,Math.min(255,(v-40)*1.6)); id.data[j]=id.data[j+1]=id.data[j+2]=v; id.data[j+3]=255; }
   g2.putImageData(id,0,0); const c=document.createElement('canvas'); c.width=Math.round(cw*sc)+40; c.height=Math.round(ch*sc)+40; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(s2,20,20,cw*sc,ch*sc); return c; }
-// 아이템 칸 가운데가 회색 공(정기단)인지: 채도가 낮은 회색 픽셀 비율(0~1). 다른 아이템은 색이 있어서 0.65 아래로 나옴
-function orbScore(P,x0,y0,S){
+// 아이템 칸 가운데를 보고 무슨 아이템인지 점수(0~1)
+//  orb(정기단, 까만 공): 채도 낮은 회색이 대부분이고 밝기가 고름 — 상자처럼 회색 섞인 아이템은 밝기 차가 커서 빠짐
+//  yohon(요혼석, 파란 구슬): 파란색이 대부분 — 청록 결정·반짝이 주머니는 파란 비율이 낮아서 빠짐
+function itemScore(P,x0,y0,S,kind){
   const a=Math.round(x0+S*0.2), b=Math.round(x0+S*0.65), c=Math.round(y0+S*0.2), d=Math.round(y0+S*0.65);
   if(a<0||c<0||b>P.W||d>P.H||b-a<4||d-c<4) return 0;
-  let n=0, low=0, lum=0; const st=Math.max(1,Math.floor((b-a)/24));
-  for(let y=c;y<d;y+=st) for(let x=a;x<b;x+=st){ const i=(y*P.W+x)*4, r=P.orig[i],g=P.orig[i+1],bb=P.orig[i+2], mx=Math.max(r,g,bb), mn=Math.min(r,g,bb); n++; lum+=(r+g+bb)/3; if(mx-mn<24) low++; }
-  lum/=n; return (lum>28 && lum<135)? low/n : 0;
+  let n=0, low=0, blue=0, lum=0, lum2=0; const st=Math.max(1,Math.floor((b-a)/24));
+  for(let y=c;y<d;y+=st) for(let x=a;x<b;x+=st){ const i=(y*P.W+x)*4, r=P.orig[i],g=P.orig[i+1],bb=P.orig[i+2], mx=Math.max(r,g,bb), mn=Math.min(r,g,bb), l=(r+g+bb)/3;
+    n++; lum+=l; lum2+=l*l; if(mx-mn<24) low++; if(bb-r>40 && bb>=g) blue++; }
+  lum/=n; const sd=Math.sqrt(Math.max(0,lum2/n-lum*lum));
+  if(kind==="yohon") return (lum>25 && lum<190)? blue/n : 0;
+  return (lum>28 && lum<135 && sd/lum<0.5 && sd/lum>0.14)? low/n : 0;   // 너무 고른 건 빈 칸·배경
 }
 function mask(P,b,scale,thr){
   b=b||{x0:0,y0:0,x1:P.W,y1:P.H}; scale=scale||1;
@@ -114,7 +119,7 @@ async function readP(w,P,onStep){
   if(bagTok && !P.cropped){
     const h=medH(bagRow), right=bagRow.ws.filter(x=>x.x0>bagTok.x1 && digits(x.t).length>=3).sort((a,b)=>b.x1-a.x1)[0];
     const x1=right? right.x1 : bagTok.x1+h*16;
-    const box={x0:bagTok.x0-h*3, x1:x1+h*2.5, y0:bagTok.cy-h*5, y1:bagTok.cy+h*17, hint:{bagTok, h, bag}};
+    const box={x0:bagTok.x0-h*3, x1:x1+h*2.5, y0:bagTok.cy-h*5, y1:bagTok.cy+h*17, hint:{bagTok, h, bag, B:right?right.x1:null}};
     // 측정 창이 캡처의 일부일 때만(풀 화면) 잘라 크게 읽기
     if((box.x1-box.x0)<P.W*0.7 || (box.y1-box.y0)<P.H*0.7){ say("측정 창을 찾았어요 · 크게 읽는 중…"); return await readP(w, cropP(P,box), onStep); }
   }
@@ -138,29 +143,52 @@ async function readP(w,P,onStep){
   if(bagRow) jgTok=bagRow.ws.filter(x=>isNum(x) && x!==bagTok && x.x0>bagTok.x1).sort((a,b)=>digits(b.t).length-digits(a.t).length)[0]||null;
   if(!jgTok){ const below=rows.filter(r=>killTok? r.cy>killTok.cy+killTok.h : true).flatMap(r=>r.ws.filter(isNum)).filter(x=>x!==killTok && digits(x.t).length>=3); jgTok=below.sort((a,b)=>+digits(b.t)-+digits(a.t))[0]||null; }
   if(bagRow && !jgTok){ const y0=bagTok.y0-bagTok.h*0.3, y1=bagTok.y1+bagTok.h*0.3; jgTok={t:"", x0:bagTok.x1+(P.W-bagTok.x1)*0.35, x1:P.W-2, y0, y1, h:bagTok.h, cy:(y0+y1)/2, guess:true}; }
-  // ⑥ 정기단 = 아이템 칸 중 까만 공 모양 칸의 숫자 (칸 위치는 줍는 순서마다 달라서 모양으로 찾음)
-  let orbTok=null, orbSeen=false;
-  // 잘라낸 화면에서 가방 숫자를 다시 못 읽었으면 처음 화면에서 찾은 자리를 씀
-  const oBag = bagTok || (P.hint && P.hint.bagTok);
+  // ⑥ 아이템 칸: 정기단(까만 공)·요혼석(파란 구슬) — 칸 자리는 줍는 순서마다 달라서 모양·색으로 찾음
+  const oBag = bagTok || (P.hint && P.hint.bagTok);   // 잘라낸 화면에서 가방 숫자를 다시 못 읽었으면 처음 화면에서 찾은 자리를 씀
   if(!bag && P.hint) bag=P.hint.bag;
-  if(oBag){ const bagTok=oBag;
-    const h=P.hint? P.hint.h : medH(bagRow), ylo=bagTok.cy+h*0.8, yhi=timeBox? timeBox.y0 : bagTok.cy+h*15;
-    const cands=ws.filter(x=>isNum(x) && x!==jgTok && x!==killTok && x.cy>ylo && x.cy<yhi && x.x1>bagTok.x0-h*3);
+  const used=new Set([jgTok,killTok]);
+  // 아이템 칸 자리: 측정 창은 크기만 달라지고 모양은 같아서, 가방 글자 왼쪽(A)과 엽전 숫자 오른쪽(B) 사이 거리로 칸 위치를 계산
+  //  (세 캡처에서 잰 값: 첫 칸 왼쪽 = A-0.117D, 칸 간격 0.233D, 칸 크기 0.215D, D=B-A)
+  const gridA = oBag? oBag.x0 : null;
+  const gridB = (jgTok && !jgTok.guess && oBag && jgTok.x1>oBag.x1) ? jgTok.x1 : (P.hint && P.hint.B) || null;
+  const findItem=(kind,thrTok,thrScan)=>{
+    if(!oBag || gridA==null || gridB==null) return null; const bagTok=oBag;
+    const D=gridB-gridA; if(D<20) return null;
+    const left=gridA-D*0.117, pitch=D*0.233, S=D*0.215;
+    const ylo=bagTok.y1, yhi=timeBox? timeBox.y0 : bagTok.cy+D*1.2;
+    // 칸 숫자 후보: 가방 줄 아래, 글자 높이가 칸 숫자 크기쯤인 것
+    const cands=ws.filter(x=>isNum(x) && !used.has(x) && x.cy>ylo && x.cy<yhi && x.h>D*0.022 && x.h<D*0.085);
+    // 칸 숫자들의 보통 높이 — 조각 글자(잘린 윗줄 등)는 키가 달라서 뺌
+    const hs=cands.map(x=>x.h).sort((a,b)=>a-b), mT=hs[Math.floor(hs.length/2)]||D*0.045;
     let best=null;
-    for(const t of cands){ for(const S of [3.4,3.8,4.2,4.6,5,5.4].map(f=>t.h*f).concat([2.6,3,3.4,3.8].map(f=>h*f))){ const x1=t.x1+t.h*0.3, y1=t.y1+t.h*0.3, sc=orbScore(P,x1-S,y1-S,S); if(!best||sc>best.sc) best={sc,t,S,x1,y1}; } }
-    if(best && best.sc>=0.72){ orbSeen=true;
-      // '1,817'이 '1,' '817'로 나뉘었으면 왼쪽 조각을 붙임
-      let t=best.t; const left=cands.filter(y=>y!==t && Math.abs(y.cy-t.cy)<t.h*0.5 && y.x1<=t.x0+2 && t.x0-y.x1<t.h*0.7 && y.x0>best.x1-best.S);
-      if(left.length){ const L=left.sort((a,b)=>a.x0-b.x0)[0]; t={...t, t:digits(L.t)+digits(t.t), x0:L.x0}; }
-      orbTok=t; }
-    else {
-      // 숫자를 못 잡았으면 칸 크기로 훑어서 공 칸을 찾고, 칸 오른쪽 아래 숫자 자리를 직접 읽음
-      let bb=null;
-      for(const f of [2.2,2.6,3,3.4,3.8]){ const S=h*f, stp=Math.max(2,h*0.25);
-        for(let y=ylo; y+S<=yhi+h; y+=stp) for(let x=Math.max(0,bagTok.x0-h*3); x+S<=P.W; x+=stp){ const sc=orbScore(P,x,y,S); if(!bb||sc>bb.sc) bb={sc,x,y,S}; } }
-      if(bb && bb.sc>=0.8){ orbSeen=true; const S=bb.S; orbTok={t:"", x0:bb.x+S*0.3, x1:bb.x+S*1.02, y0:bb.y+S*0.62, y1:bb.y+S*1.0, h:S*0.3, cy:bb.y+S*0.81, guess:true}; }
-    }
-  }
+    for(const t of cands){ if(t.h<mT*0.7 || t.h>mT*1.4) continue;
+      const i=Math.round((t.x1-(left+S))/pitch); if(i<0||i>4) continue;   // 한 줄에 5칸
+      const colR=left+i*pitch+S; if(Math.abs(t.x1-colR)>D*0.07) continue;   // 숫자는 칸 오른쪽 끝에 붙어 있음
+      for(const dy of [0,0.012,-0.012,0.025]){ const y1=t.y1+D*(0.012+dy); if(y1-S<bagTok.y1-D*0.01) continue;   // 가방 줄에 가려 잘린 칸은 안 셈
+        const sc=itemScore(P,colR-S,y1-S,S,kind); if(!best||sc>best.sc) best={sc,t,x0:colR-S,y1}; } }
+    if(best && best.sc>=thrTok){
+      // '1,817'이 '1,' '817'로 나뉘었으면 같은 칸 안의 왼쪽 조각을 붙임
+      let t=best.t; const lf=cands.filter(y=>y!==t && Math.abs(y.cy-t.cy)<t.h*0.6 && y.x1<=t.x0+2 && y.x0>best.x0);
+      used.add(best.t); lf.forEach(x=>used.add(x));
+      if(lf.length){ const L=lf.sort((a,b)=>a.x0-b.x0)[0]; t={...t, t:digits(L.t)+digits(t.t), x0:L.x0}; }
+      return t; }
+    if(!isFinite(thrScan)) return null;
+    // 숫자를 못 잡았으면: 다른 칸 숫자가 있는 줄에서, 숫자가 안 잡힌 칸만 확인
+    //  (아이템 칸이면 오른쪽 아래에 흰 숫자가 꼭 있음 → 빈 칸·뒤 배경은 여기서 걸러짐)
+    const whiteBR=(x0,y0)=>{ let n=0,wt=0; const a=Math.round(x0+S*0.5), b=Math.round(x0+S), c=Math.round(y0+S*0.68), d=Math.round(y0+S); if(a<0||c<0||b>P.W||d>P.H) return 0;
+      for(let y=c;y<d;y+=2) for(let x=a;x<b;x+=2){ const i=(y*P.W+x)*4; n++; if(Math.min(P.orig[i],P.orig[i+1],P.orig[i+2])>200) wt++; } return n? wt/n : 0; };
+    const okT=cands.filter(t=>t.h>=mT*0.7 && t.h<=mT*1.4), rowsY=[];
+    okT.forEach(t=>{ if(!rowsY.some(y=>Math.abs(y-t.y1)<S*0.4)) rowsY.push(t.y1); });
+    const taken=(i,y)=>okT.some(t=>Math.abs(t.y1-y)<S*0.4 && Math.abs(t.x1-(left+i*pitch+S))<D*0.07);
+    let bb=null;
+    for(const yr of rowsY) for(let i=0;i<5;i++){ if(taken(i,yr)) continue; const x0=left+i*pitch, y0=yr+D*0.012-S; if(y0<bagTok.y1-D*0.01) continue;
+      const wf=whiteBR(x0,y0); if(wf<0.03 || wf>0.5) continue;
+      const sc=itemScore(P,x0,y0,S,kind); if(!bb||sc>bb.sc) bb={sc,x:x0,y:y0}; }
+    if(bb && bb.sc>=thrScan){ return {t:"", x0:bb.x+S*0.3, x1:bb.x+S*1.02, y0:bb.y+S*0.62, y1:bb.y+S*1.0, h:S*0.3, cy:bb.y+S*0.81, guess:true}; }
+    return null;
+  };
+  const orbTok=findItem("orb",0.74,0.8), orbSeen=!!orbTok;
+  const yhTok=findItem("yohon",0.5,0.6), yhSeen=!!yhTok;
   if(!killTok){ const all=rows.flatMap(r=>r.ws.filter(isNum)).filter(x=>x!==jgTok); killTok=all.sort((a,b)=>a.cy-b.cy)[0]||null; }
   // ⑤ 숫자 칸만 잘라 여러 번 다시 읽고 가장 많이 나온 값을 고름 (149 → 1499 / 13,417 → 13,41 같은 실수 방지)
   await w.setParameters({tessedit_pageseg_mode:"7", tessedit_char_whitelist:"0123456789,:"});
@@ -185,10 +213,12 @@ async function readP(w,P,onStep){
   say("마릿수 확인 중…"); const K=await vote(killTok);
   say("엽전 확인 중…"); const J=await vote(jgTok);
   say("정기단 확인 중…"); const O=orbTok? await vote(orbTok) : null;
+  say("요혼석 확인 중…"); const Y=yhTok? await vote(yhTok) : null;
   say("측정 시간 확인 중…"); const T= timeBox ? await vote({...timeBox, t:"", first:sec},true) : null;
   await w.setParameters({tessedit_pageseg_mode:"6", tessedit_char_whitelist:""});
   // jg = 정기단(까만 공), yj = 엽전(가방 줄 오른쪽 동전 숫자)
-  const out={kills:K?K.v:null, jg:O?O.v:null, yj:J?J.v:null, sec:(T&&T.v!=null)?T.v:sec, bag, orbSeen, unsure:[]};
+  const out={kills:K?K.v:null, jg:O?O.v:null, yj:J?J.v:null, yh:Y?Y.v:null, sec:(T&&T.v!=null)?T.v:sec, bag, orbSeen, yhSeen, unsure:[]};
+  if(Y && !Y.sure) out.unsure.push("요혼석");
   if(K && !K.sure) out.unsure.push("마릿수"); if(O && !O.sure) out.unsure.push("정기단"); if(J && !J.sure) out.unsure.push("엽전"); if(T && !T.sure) out.unsure.push("측정 시간");
   if(out.kills==null) out.unsure.push("마릿수"); if(out.jg==null) out.unsure.push("정기단"); if(out.yj==null) out.unsure.push("엽전"); if(out.sec==null) out.unsure.push("측정 시간");
   out.unsure=[...new Set(out.unsure)];
@@ -200,14 +230,15 @@ const defName=()=>{ const d=new Date(); return `사냥 ${d.getMonth()+1}/${d.get
 function curFromForm(prefix){
   const g=id=>$$(prefix+id); if(!g("Kills")) return cur;
   const kills=g("Kills").value===""?null:+g("Kills").value.replace(/[^\d]/g,""), jg=g("Jg").value===""?null:+g("Jg").value.replace(/[^\d]/g,""), sec=parseT(g("Time").value);
-  const yj=!g("Yj")||g("Yj").value===""?null:+g("Yj").value.replace(/[^\d]/g,"");
-  return {...(cur||{}), kills, jg, yj, sec};
+  const num=id=>!g(id)||g(id).value===""?null:+g(id).value.replace(/[^\d]/g,"");
+  const yj=num("Yj"), yh=num("Yh");
+  return {...(cur||{}), kills, jg, yj, yh, sec};
 }
 function statHTML(c, big){
   if(!c) return "";
-  const k=rate(c.kills,c.sec), j=rate(c.jg,c.sec), y=rate(c.yj,c.sec);
+  const k=rate(c.kills,c.sec), j=rate(c.jg,c.sec), y=rate(c.yj,c.sec), s2=rate(c.yh,c.sec);
   const cell=(ic,lab,v,r)=>`<div class="hu-stat"><div class="hu-lab">${ic} ${lab} <b>${fmtN(v)}</b></div><div class="hu-rates"><span><em>분당</em><b>${fmt1(r.min)}</b></span><span><em>시간당</em><b>${fmtN(r.hour)}</b></span></div></div>`;
-  return `<div class="hu-stats${big?" big":""}">${cell("👹","마릿수",c.kills,k)}${cell("⚫","정기단",c.jg,j)}${cell("🪙","엽전",c.yj,y)}</div>
+  return `<div class="hu-stats${big?" big":""}">${cell("👹","마릿수",c.kills,k)}${cell("⚫","정기단",c.jg,j)}${cell("💎","요혼석",c.yh,s2)}${cell("🪙","엽전",c.yj,y)}</div>
     <div class="small hu-meta">⏱ 측정 ${c.sec!=null?fmtT(c.sec):"–"}${c.bag?` · 🎒 ${c.bag[0]}/${c.bag[1]}`:""}${c.sec!=null&&c.sec<60?` · <span class="hu-warn">1분 미만은 오차가 커요</span>`:""}</div>`;
 }
 function syncForms(){
@@ -215,6 +246,7 @@ function syncForms(){
     if(document.activeElement!==g("Kills")) g("Kills").value=cur&&cur.kills!=null?cur.kills:"";
     if(document.activeElement!==g("Jg")) g("Jg").value=cur&&cur.jg!=null?cur.jg:"";
     if(g("Yj") && document.activeElement!==g("Yj")) g("Yj").value=cur&&cur.yj!=null?cur.yj:"";
+    if(g("Yh") && document.activeElement!==g("Yh")) g("Yh").value=cur&&cur.yh!=null?cur.yh:"";
     if(document.activeElement!==g("Time")) g("Time").value=cur&&cur.sec!=null?fmtT(cur.sec):"";
     if(g("Name") && !g("Name").value) g("Name").value=defName();
     const st=g("Calc"); if(st) st.innerHTML=statHTML(cur, p==="hu");
@@ -232,8 +264,8 @@ async function scan(files){
     ["huName","hmName"].forEach(id=>{ const el=$$(id); if(el) el.value=defName(); });
     syncForms();
     const miss=r.unsure;
-    if(r.kills==null && r.jg==null && r.yj==null){ setState("🙈 숫자를 못 찾았어요. 측정 창(마릿수·가방·시간)이 다 보이게 다시 찍어 주세요.","sad"); }
-    else setState((miss.length?`✨ 읽었어요! <span class="hu-unsure">확인해 주세요: ${miss.join(", ")}</span> 틀리면 칸을 고친 뒤 저장하세요.`:"✨ 다 읽었어요! 이름을 붙여 <b>저장</b>하면 기록에 남아요.")+(r.orbSeen?"":` <span class="small">⚫ 정기단(까만 공) 칸을 못 찾았어요. 아직 안 주웠으면 0을 넣어 주세요.</span>`), miss.length?"happy":"excited");
+    if(r.kills==null && r.jg==null && r.yj==null && r.yh==null){ setState("🙈 숫자를 못 찾았어요. 측정 창(마릿수·가방·시간)이 다 보이게 다시 찍어 주세요.","sad"); }
+    else setState((miss.length?`✨ 읽었어요! <span class="hu-unsure">확인해 주세요: ${miss.join(", ")}</span> 틀리면 칸을 고친 뒤 저장하세요.`:"✨ 다 읽었어요! 이름을 붙여 <b>저장</b>하면 기록에 남아요.")+((r.orbSeen&&r.yhSeen)?"":` <span class="small">${[!r.orbSeen&&"⚫ 정기단(까만 공)",!r.yhSeen&&"💎 요혼석(파란 구슬)"].filter(Boolean).join("·")} 칸은 못 찾아서 비워 뒀어요. 아직 안 주웠으면 0, 있으면 숫자를 넣어 주세요.</span>`), miss.length?"happy":"excited");
   }catch(e){ setState("읽지 못했어요: "+(e.message||e),"sad"); }
   finally{ busy=false; ["huDrop","hmDrop"].forEach(id=>$$(id)?.classList.remove("busy")); }
 }
@@ -241,7 +273,7 @@ function saveRec(prefix){
   const c=curFromForm(prefix); if(!c || c.sec==null || c.sec<=0 || (c.kills==null && c.jg==null && c.yj==null)){ setState("측정 시간과 마릿수(또는 정기단)를 넣어 주세요","sad"); return; }
   const name=(($$(prefix+"Name")||{}).value||"").trim().slice(0,30)||defName();
   const prevAvg=avg("kills");
-  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), t:Date.now(), name, kills:c.kills, jg:c.jg, yj:c.yj??null, sec:c.sec, bag:c.bag||null, v:2};
+  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), t:Date.now(), name, kills:c.kills, jg:c.jg, yj:c.yj??null, yh:c.yh??null, sec:c.sec, bag:c.bag||null, v:2};
   H.recs.push(rec); H.recs=H.recs.slice(-300); save();
   const kh=rate(rec.kills,rec.sec).hour; let line=`💾 “${e_(name)}” 저장했어요.`;
   if(prevAvg && kh){ const p=Math.round((kh-prevAvg)/prevAvg*100); line+= p>=0? ` 평균보다 시간당 마릿수 <b>+${p}%</b> 👍` : ` 평균보다 시간당 마릿수 <b>${p}%</b>`; }
@@ -255,14 +287,14 @@ function avg(key){ const v=H.recs.map(r=>hourOf(r,key)).filter(x=>x!=null&&isFin
 function isBest(rec,key){ const v=hourOf(rec,key); if(v==null) return false; return H.recs.every(r=>r===rec || (hourOf(r,key)??-1)<=v); }
 function renderList(){
   const box=$$("huList");
-  const list=H.recs.slice(); const sk={new:(a,b)=>b.t-a.t, kills:(a,b)=>(hourOf(b,"kills")??-1)-(hourOf(a,"kills")??-1), jg:(a,b)=>(hourOf(b,"jg")??-1)-(hourOf(a,"jg")??-1), yj:(a,b)=>(hourOf(b,"yj")??-1)-(hourOf(a,"yj")??-1)}[H.sort]||((a,b)=>b.t-a.t); list.sort(sk);
-  const mk=Math.max(1,...H.recs.map(r=>hourOf(r,"kills")||0)), mj=Math.max(1,...H.recs.map(r=>hourOf(r,"jg")||0)), my=Math.max(1,...H.recs.map(r=>hourOf(r,"yj")||0));
+  const list=H.recs.slice(); const sk={new:(a,b)=>b.t-a.t, kills:(a,b)=>(hourOf(b,"kills")??-1)-(hourOf(a,"kills")??-1), jg:(a,b)=>(hourOf(b,"jg")??-1)-(hourOf(a,"jg")??-1), yj:(a,b)=>(hourOf(b,"yj")??-1)-(hourOf(a,"yj")??-1), yh:(a,b)=>(hourOf(b,"yh")??-1)-(hourOf(a,"yh")??-1)}[H.sort]||((a,b)=>b.t-a.t); list.sort(sk);
+  const mk=Math.max(1,...H.recs.map(r=>hourOf(r,"kills")||0)), mj=Math.max(1,...H.recs.map(r=>hourOf(r,"jg")||0)), my=Math.max(1,...H.recs.map(r=>hourOf(r,"yj")||0)), mh=Math.max(1,...H.recs.map(r=>hourOf(r,"yh")||0));
   const bk=H.recs.slice().sort((a,b)=>(hourOf(b,"kills")??-1)-(hourOf(a,"kills")??-1))[0], bj=H.recs.filter(r=>hourOf(r,"jg")).sort((a,b)=>(hourOf(b,"jg")??-1)-(hourOf(a,"jg")??-1))[0];
   if(box){
     $$("huCount") && ($$("huCount").textContent=H.recs.length?`${H.recs.length}개`:"");
-    const ak=avg("kills"), aj=avg("jg"), ay=avg("yj");
-    $$("huAvg") && ($$("huAvg").innerHTML = H.recs.length? `평균 시간당 · 👹 <b>${fmtN(ak)}</b>마리 · ⚫ <b>${fmtN(aj)}</b>${ay!=null?` · 🪙 <b>${fmtN(ay)}</b>`:""}` : "");
-    box.innerHTML = list.length ? list.map(r=>{ const k=rate(r.kills,r.sec), j=rate(r.jg,r.sec), y=rate(r.yj,r.sec), d=new Date(r.t);
+    const ak=avg("kills"), aj=avg("jg"), ay=avg("yj"), ah=avg("yh");
+    $$("huAvg") && ($$("huAvg").innerHTML = H.recs.length? `평균 시간당 · 👹 <b>${fmtN(ak)}</b>마리 · ⚫ <b>${fmtN(aj)}</b>${ah!=null?` · 💎 <b>${fmtN(ah)}</b>`:""}${ay!=null?` · 🪙 <b>${fmtN(ay)}</b>`:""}` : "");
+    box.innerHTML = list.length ? list.map(r=>{ const k=rate(r.kills,r.sec), j=rate(r.jg,r.sec), y=rate(r.yj,r.sec), yv=rate(r.yh,r.sec), d=new Date(r.t);
       return `<div class="hu-rec" data-id="${r.id}">
         <div class="hu-rec-top"><b class="hu-name">${e_(r.name)}</b>${r===bk&&H.recs.length>1?`<span class="hu-best">🏆 마릿수 최고</span>`:""}${r===bj&&H.recs.length>1?`<span class="hu-best jg">🏆 정기단 최고</span>`:""}
           <span class="hu-date">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")} · ⏱ ${fmtT(r.sec)}</span>
@@ -270,12 +302,13 @@ function renderList(){
         <div class="hu-bars">
           <div class="hu-bar"><span class="hu-bl">👹 ${fmtN(r.kills)}마리</span><i><u style="width:${Math.max(2,(k.hour||0)/mk*100)}%"></u></i><span class="hu-bv">분당 <b>${fmt1(k.min)}</b> · 시간당 <b>${fmtN(k.hour)}</b></span></div>
           <div class="hu-bar jg"><span class="hu-bl">⚫ ${fmtN(r.jg)}</span><i><u style="width:${Math.max(2,(j.hour||0)/mj*100)}%"></u></i><span class="hu-bv">분당 <b>${fmt1(j.min)}</b> · 시간당 <b>${fmtN(j.hour)}</b></span></div>
+          ${r.yh!=null?`<div class="hu-bar yh"><span class="hu-bl">💎 ${fmtN(r.yh)}</span><i><u style="width:${Math.max(2,(yv.hour||0)/mh*100)}%"></u></i><span class="hu-bv">분당 <b>${fmt1(yv.min)}</b> · 시간당 <b>${fmtN(yv.hour)}</b></span></div>`:""}
           ${r.yj!=null?`<div class="hu-bar yj"><span class="hu-bl">🪙 ${fmtN(r.yj)}</span><i><u style="width:${Math.max(2,(y.hour||0)/my*100)}%"></u></i><span class="hu-bv">분당 <b>${fmt1(y.min)}</b> · 시간당 <b>${fmtN(y.hour)}</b></span></div>`:""}
         </div></div>`; }).join("")
       : `<div class="hu-empty">${typeof kkSay==="function"?kkSay("sleepy","아직 기록이 없어요. 측정 창 캡처를 넣어 봐!"):"아직 기록이 없어요"}</div>`;
   }
   const mini=$$("hmRecent");
-  if(mini) mini.innerHTML = H.recs.length ? H.recs.slice().sort((a,b)=>b.t-a.t).slice(0,3).map(r=>`<div class="hm-row"><b>${e_(r.name)}</b><span>👹 시간당 <b>${fmtN(hourOf(r,"kills"))}</b></span><span>⚫ 시간당 <b>${fmtN(hourOf(r,"jg"))}</b></span></div>`).join("") : `<div class="small">저장한 기록이 여기 보여요</div>`;
+  if(mini) mini.innerHTML = H.recs.length ? H.recs.slice().sort((a,b)=>b.t-a.t).slice(0,3).map(r=>`<div class="hm-row"><b>${e_(r.name)}</b><span>👹 시간당 <b>${fmtN(hourOf(r,"kills"))}</b></span><span>⚫ 시간당 <b>${fmtN(hourOf(r,"jg"))}</b></span>${r.yh!=null?`<span>💎 시간당 <b>${fmtN(hourOf(r,"yh"))}</b></span>`:""}</div>`).join("") : `<div class="small">저장한 기록이 여기 보여요</div>`;
 }
 function onListClick(ev){
   const b=ev.target.closest("[data-hu]"); if(!b) return; const id=b.closest("[data-id]")?.dataset.id; const r=H.recs.find(x=>x.id===id); if(!r) return;
@@ -292,10 +325,10 @@ function bind(){
     el.addEventListener("dragover",e=>{ e.preventDefault(); el.classList.add("over"); });
     el.addEventListener("dragleave",()=>el.classList.remove("over"));
     el.addEventListener("drop",e=>{ e.preventDefault(); el.classList.remove("over"); scan(e.dataTransfer.files); }); });
-  ["hu","hm"].forEach(p=>{ ["Kills","Jg","Yj","Time"].forEach(f=>$$(p+f)?.addEventListener("input",()=>{ cur=curFromForm(p); const st=$$(p+"Calc"); if(st) st.innerHTML=statHTML(cur,p==="hu"); const o=p==="hu"?"hm":"hu"; const oc=$$(o+"Calc"); if(oc) oc.innerHTML=statHTML(cur,o==="hu"); }));
+  ["hu","hm"].forEach(p=>{ ["Kills","Jg","Yh","Yj","Time"].forEach(f=>$$(p+f)?.addEventListener("input",()=>{ cur=curFromForm(p); const st=$$(p+"Calc"); if(st) st.innerHTML=statHTML(cur,p==="hu"); const o=p==="hu"?"hm":"hu"; const oc=$$(o+"Calc"); if(oc) oc.innerHTML=statHTML(cur,o==="hu"); }));
     $$(p+"Save")?.addEventListener("click",()=>saveRec(p)); $$(p+"Name")?.addEventListener("keydown",e=>{ if(e.key==="Enter") saveRec(p); });
     $$(p+"Cancel")?.addEventListener("click",()=>{ cur=null; syncForms(); setState(""); }); });
-  $$("huManual")?.addEventListener("click",()=>{ cur={kills:null,jg:null,yj:null,sec:null}; syncForms(); $$("huKills")?.focus(); });
+  $$("huManual")?.addEventListener("click",()=>{ cur={kills:null,jg:null,yh:null,yj:null,sec:null}; syncForms(); $$("huKills")?.focus(); });
   $$("huList")?.addEventListener("click",onListClick);
   document.querySelectorAll("[data-husort]").forEach(b=>b.addEventListener("click",()=>{ H.sort=b.dataset.husort; save(); document.querySelectorAll("[data-husort]").forEach(x=>x.setAttribute("aria-pressed",x===b)); renderList(); }));
   document.querySelectorAll("[data-husort]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.husort===H.sort));
