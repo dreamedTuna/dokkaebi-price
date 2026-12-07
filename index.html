@@ -18,6 +18,7 @@
 <title>깨비알람 · 도깨비의 세계 길드 알람·숙제·파티 도우미</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2b2350">
+<script>try{var t=localStorage.getItem("dk-theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}</script>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1376,6 +1377,48 @@ body{overflow-x:clip}
   .gi>summary{font-size:15.5px;padding:12px}
   .gi-body{font-size:15px}
 }
+/* ===== 🌙 다크 모드 버튼용 (기기 설정과 상관없이 다크/라이트 고정) ===== */
+:root[data-theme="dark"]{
+    --bg:#16132a; --surface:#211d3b; --line:#38325c; --ink:#ece8ff; --muted:#a59fc6;
+    --gold:#f0c24e; --soul:#b495ff; --soul-soft:#3a2d66;
+    --up:#ff7b7b; --down:#7fb0ff; --accent:#d9d2ff; --best:#5fd6a0; --best-soft:#1d3d33;
+    --c1:#ff86bf; --c2:#ffb357; --c3:#e0a060; --c4:#5fd0e0;
+    --must:#ff7a5c; --must-soft:#4a2219; --rec:#5fd6a0; --rec-soft:#1d3d33; --high:#9fb0d0; --high-soft:#2a3146;
+    color-scheme: dark;
+  }
+:root[data-theme="dark"]{--warn:#ffc061;--warn-soft:#3d3016}
+:root[data-theme="dark"] .pt-ty.jg{background:#1d3550;color:#9cc8ff} :root[data-theme="dark"] .pt-ty.jm{background:#4a1f22;color:#ffaaa5}
+:root[data-theme="dark"] .pt-sk.s1{background:#1d3d2b;color:#8fe0b0} :root[data-theme="dark"] .pt-sk.s2{background:#4a3a10;color:#ffd77a}
+:root[data-theme="dark"] .mini{--mk-bg1:#2b2440;--mk-bg2:#1f1a33;--mk-line:#463a72;--mk-card:#2f2849;--mk-head:#d9ccff;--mk-sub:#a998e0;--mk-pill:#2a2342}
+:root[data-theme="dark"] .mini .mini-alarm:not(.live):not(.off){background:#3d2a26;border-color:#7a4a33;color:#ffd7c4}
+:root[data-theme="dark"] .mini-shot{background:#3a2a28;border-color:#7a4a3a} :root[data-theme="dark"] .mini-shot-state{color:#ffd7c4}
+:root[data-theme="dark"] .rl-stage{background:linear-gradient(160deg,#2b2440,#1f1a33);border-color:#463a72}
+:root[data-theme="dark"] .rl-scan{background:#3a2a28;border-color:#7a4a3a} :root[data-theme="dark"] .rl-scan-st{color:#ffd7c4}
+:root[data-theme="dark"] .hu-drop,:root[data-theme="dark"] .hm-drop{background:#3a2a28;border-color:#7a4a3a} :root[data-theme="dark"] .hu-state{color:#ffd7c4}
+:root[data-theme="light"]{ --muted:#544d70; --line:#d3cde6; --bg:#f5f4f9; }
+:root[data-theme="dark"] .hu-drop,:root[data-theme="dark"] .hm-drop{background:#3a2a28;border-color:#7a4a3a}
+:root[data-theme="dark"] .hu-drop.over,:root[data-theme="dark"] .hm-drop.over,:root[data-theme="dark"] .rl-scan.over,:root[data-theme="dark"] .mini-shot.over{background:#4a2f2a}
+:root[data-theme="dark"] .hu-state,:root[data-theme="dark"] .hm-state{color:#ffd7c4}
+:root[data-theme="dark"] .hu-unsure,:root[data-theme="dark"] .rl-unsure{background:#4a3a10;color:#ffd77a}
+:root[data-theme="dark"] .rl-result{background:var(--surface);border-color:#a5803a;box-shadow:0 4px 0 #6d5420}
+:root[data-theme="dark"] .rl-result b,:root[data-theme="dark"] .rl-order{color:var(--ink)}
+:root[data-theme="dark"] .hc-up{background:#1d3d2b;color:#8fe0b0}.hc-dn{background:#4a1f22;color:#ffaaa5}
+:root[data-theme="dark"] .kk-head .kk-bub{background:#2b2550;color:#ece8ff}.kk-head .kk-bub::after{border-left-color:#2b2550}
+:root[data-theme="dark"] .head .btn2.solid{background:#2b2550;color:#ece8ff}
+:root[data-theme="dark"] .rr-part span,:root[data-theme="dark"] .rr-ic{border-color:#c9973a}
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]) .hu-drop,:root:not([data-theme="light"]) .hm-drop{background:#3a2a28;border-color:#7a4a3a}
+:root:not([data-theme="light"]) .hu-drop.over,:root:not([data-theme="light"]) .hm-drop.over,:root:not([data-theme="light"]) .rl-scan.over,:root:not([data-theme="light"]) .mini-shot.over{background:#4a2f2a}
+:root:not([data-theme="light"]) .hu-state,:root:not([data-theme="light"]) .hm-state{color:#ffd7c4}
+:root:not([data-theme="light"]) .hu-unsure,:root:not([data-theme="light"]) .rl-unsure{background:#4a3a10;color:#ffd77a}
+:root:not([data-theme="light"]) .rl-result{background:var(--surface);border-color:#a5803a;box-shadow:0 4px 0 #6d5420}
+:root:not([data-theme="light"]) .rl-result b,:root:not([data-theme="light"]) .rl-order{color:var(--ink)}
+:root:not([data-theme="light"]) .hc-up{background:#1d3d2b;color:#8fe0b0}.hc-dn{background:#4a1f22;color:#ffaaa5}
+:root:not([data-theme="light"]) .kk-head .kk-bub{background:#2b2550;color:#ece8ff}.kk-head .kk-bub::after{border-left-color:#2b2550}
+:root:not([data-theme="light"]) .head .btn2.solid{background:#2b2550;color:#ece8ff}
+:root:not([data-theme="light"]) .rr-part span,:root:not([data-theme="light"]) .rr-ic{border-color:#c9973a}
+}
+/* ===== 🌙 끝 ===== */
 </style>
 </head>
 <body>
@@ -1821,5 +1864,6 @@ body{overflow-x:clip}
 <script src="app.js"></script>
 <script src="hunt.js"></script>
 <script src="reroll.js"></script>
+<script src="theme.js"></script>
 </body>
 </html>
