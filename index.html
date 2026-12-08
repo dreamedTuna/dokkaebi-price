@@ -1413,6 +1413,18 @@ body.wk-open{overflow:hidden}
 .wk-sec.hot .wk-k{background:#e0a020;color:#fff}
 .wk-sec h3{font-size:17px;margin:0 0 8px}
 @media (max-width:520px){ .wk-kv{grid-template-columns:5.9em 1fr;gap:8px;font-size:14.5px} .wk-kv .wk-k{font-size:11.5px;padding:2px 7px} .wk-body{padding:10px 10px 2px} .wk-sec{padding:9px 10px} }
+.wk-tabs{display:flex;gap:6px;padding:10px 16px 0;background:var(--surface)}
+.wk-tabs button{flex:1;font:inherit;font-size:15px;font-weight:800;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);border-radius:12px 12px 0 0;padding:9px 8px;cursor:pointer;border-bottom-width:3px}
+.wk-tabs button[aria-selected="true"]{color:var(--soul);border-color:var(--soul);background:var(--soul-soft)}
+.wk-ncard .wk-tabs{padding:0 0 8px;background:none}
+.wk-ncard .wk-tabs button{border-radius:12px;border-bottom-width:1.5px}
+.wk-foot{align-items:center}
+.wk-pg{margin-right:auto;color:var(--muted)}
+.wk-note{margin:0 0 10px;font-size:14px;color:var(--muted);background:var(--bg);border:1.5px dashed var(--line);border-radius:12px;padding:8px 12px}
+.wk-sec.warn{border-color:color-mix(in srgb,#e0634a 50%,transparent)}
+.wk-sec.warn h3{color:#d0503a}
+.wk-sec.warn .wk-k{background:color-mix(in srgb,#e0634a 18%,var(--bg));color:#d0503a}
+@media (max-width:520px){ .wk-tabs{padding:8px 10px 0} .wk-tabs button{font-size:13.5px;padding:8px 4px} .wk-foot{flex-wrap:wrap} .wk-foot .btn2{font-size:14px;padding:8px 12px} }
 /* ===== 🌙 다크 모드 버튼용 (기기 설정과 상관없이 다크/라이트 고정) ===== */
 :root[data-theme="dark"]{
     --bg:#16132a; --surface:#211d3b; --line:#38325c; --ink:#ece8ff; --muted:#a59fc6;
