@@ -4,7 +4,7 @@
  * 고친 뒤에는 아래 version과 version.json의 version을 같은 숫자로 올려 주세요.
  */
 var APP_CONFIG = {
-  version: "4.7.5",
+  version: "4.7.6",
 
   // 꺼진 상태 알림 서버 주소 (Cloudflare Worker 주소, 예: https://kkaebi-push.내아이디.workers.dev)
   // 비워 두면 '앱이 꺼져 있어도 알림 받기' 버튼이 '준비 중'으로 보여요.
@@ -99,7 +99,7 @@ var APP_CONFIG = {
     weekly: [ {id:"wq", name:"주간 퀘스트"}, {id:"dungeon_w", name:"주간 비경 (5시간)"}, {id:"tower", name:"승천의 탑"}, {id:"craft", name:"천요석 제작 100개"},
               {id:"bokbun", name:"복분이 상점 · 천요석 10개"}, {id:"mem_jam", name:"멤버십 상점 · 잠재된 천요석 100개"},
               {id:"mem_30", name:"멤버십 상점 · 천요석 10개 (30만 엽전)"}, {id:"mem_10", name:"멤버십 상점 · 천요석 10개 (10만 엽전)"},
-              {id:"dan_gaho", name:"단각 교환 · 가호주머니 10개"} ]
+              {id:"dan_gaho", name:"단각 교환 · 가호주머니 10개"}, {id:"glyph_ex", name:"글자 교환 · 천요석 200개"} ]
   },
 
   // 요혼석 환산 기준
