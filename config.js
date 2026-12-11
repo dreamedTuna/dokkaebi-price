@@ -4,7 +4,7 @@
  * 고친 뒤에는 아래 version과 version.json의 version을 같은 숫자로 올려 주세요.
  */
 var APP_CONFIG = {
-  version: "4.7.4",
+  version: "4.7.5",
 
   // 꺼진 상태 알림 서버 주소 (Cloudflare Worker 주소, 예: https://kkaebi-push.내아이디.workers.dev)
   // 비워 두면 '앱이 꺼져 있어도 알림 받기' 버튼이 '준비 중'으로 보여요.
@@ -94,7 +94,7 @@ var APP_CONFIG = {
   // 숙제 체크리스트 (초기화: 매일 오전 5시 / 주간은 수요일 오전 5시)
   todo: {
     resetHour: 5, weeklyResetDay: 3,
-    daily:  [ {id:"dq", name:"일일 퀘스트"}, {id:"shop_soul", name:"단상점 교환 · 요혼석 100개"}, {id:"shop_coin", name:"단상점 교환 · 엽전 100만"}, {id:"dungeon_d", name:"일일 비경 (1시간)"},
+    daily:  [ {id:"dq", name:"일일 퀘스트"}, {id:"shop_soul", name:"단상점 교환 · 요혼석 100개"}, {id:"shop_coin", name:"단상점 교환 · 엽전 100만"}, {id:"dungeon_d", name:"일일 비경 (1시간)"}, {id:"event_d", name:"이벤트 비경 (10분)"},
               {id:"dan_yg", name:"단각 교환 · 영기수련 가속권(1시간) 10개"}, {id:"ajit", name:"문파 아지트 출석"} ],
     weekly: [ {id:"wq", name:"주간 퀘스트"}, {id:"dungeon_w", name:"주간 비경 (5시간)"}, {id:"tower", name:"승천의 탑"}, {id:"craft", name:"천요석 제작 100개"},
               {id:"bokbun", name:"복분이 상점 · 천요석 10개"}, {id:"mem_jam", name:"멤버십 상점 · 잠재된 천요석 100개"},
