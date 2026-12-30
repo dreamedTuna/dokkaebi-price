@@ -202,7 +202,11 @@ async function readP(w,P,onStep){
       for(const c of cs){ try{ const v=digits((await w.recognize(c)).data.text||""); if(v && +v>0) vals.push(+v); }catch(e){} }
       await w.setParameters({tessedit_char_whitelist:"0123456789,:"});
     } else {
-    for(const [sc,th] of (isTime? [[3,150],[4,170],[2,150],[3,185],[5,160]] : [[3,150],[2,120],[4,170],[3,105],[5,160]])){ try{ const t=(await w.recognize(mask(P,b,sc,th))).data.text||"";
+    // 배율은 글자 높이 기준: 이미 큰 글자를 더 키우면 9가 0으로 뭉개짐 (글자 높이 36~60px 근처가 제일 잘 읽힘)
+    const fit=px=>Math.max(0.5,Math.min(5,px/Math.max(1,tok.h)));
+    const plan= isTime? [[fit(40),150],[fit(48),170],[fit(36),150],[fit(56),185],[fit(44),160]] : (tok.h>40? [[fit(40),150],[fit(32),120],[fit(48),170],[fit(40),105],[fit(56),160]] : [[3,150],[2,120],[4,170],[3,105],[5,160]]);
+    if(isTime){ for(const px of [40,52]){ try{ const v=timeOf((await w.recognize(grayC(P,b,fit(px)))).data.text||""); if(v!=null) vals.push(v); }catch(e){} } }
+    for(const [sc,th] of plan){ try{ const t=(await w.recognize(mask(P,b,sc,th))).data.text||"";
           if(isTime){ const v=timeOf(t); if(v!=null) vals.push(v); }
           else { const v=digits(t); if(v && +v>0) vals.push(+v); } }catch(e){} }
       // 숫자만 허용한 읽기는 5↔9·0을 헷갈릴 때가 있어서, 제한 없이 읽은 결과도 두 표 섞음
